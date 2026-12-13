@@ -4,6 +4,7 @@ import rohiniLogo from '../assets/site/rohini-logo.webp';
 import { categories, categoryCounts } from '../data/catalog';
 import { MAIN_PHONE_TEL, TAGLINE } from '../config/site';
 import { categoryPath } from '../utils/paths';
+import useJump from '../hooks/useJump';
 import Icon from './Icon';
 import '../styles/Header.css';
 
@@ -17,6 +18,7 @@ export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const headerRef = useRef(null);
   const { pathname } = useLocation();
+  const jump = useJump();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -113,9 +115,9 @@ export default function Header() {
               </div>
             )}
           </div>
-          <NavLink to="/products/" className={navClass}>
+          <Link to="/" className="nav-link" onClick={jump('products')}>
             Products
-          </NavLink>
+          </Link>
           <NavLink to="/about/" className={navClass}>
             About
           </NavLink>
@@ -125,7 +127,7 @@ export default function Header() {
         </nav>
 
         <div className="header-actions">
-          <Link className="header-cart-btn" to="/products/#search" aria-label="Search products">
+          <Link className="header-cart-btn" to="/" onClick={jump('search')} aria-label="Search products">
             <Icon name="search" size={19} />
             <span className="header-cart-btn__label">Search</span>
           </Link>
@@ -140,7 +142,7 @@ export default function Header() {
         <div className="header-drawer">
           <div className="header-drawer__section">
             <span className="header-drawer__label">Shop</span>
-            <Link className="header-drawer__item" to="/products/">
+            <Link className="header-drawer__item" to="/" onClick={jump('products', () => setShowDrawer(false))}>
               <Icon name="grid" size={18} />
               All Products
             </Link>

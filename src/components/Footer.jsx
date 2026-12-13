@@ -5,6 +5,7 @@ import { useMediaQuery } from '../hooks/useMediaQuery';
 import { MAIN_PHONE_TEL, MAPS_URL, INSTAGRAM_URL, PRIMARY_EMAIL, whatsappUrl } from '../config/site';
 import { categoryPath } from '../utils/paths';
 import { openEmail } from '../utils/emailLink';
+import useJump from '../hooks/useJump';
 import Icon from './Icon';
 import '../styles/Footer.css';
 
@@ -57,6 +58,7 @@ const FOOTER_CATEGORIES = [
 const WHATSAPP = whatsappUrl();
 
 export default function Footer() {
+  const jump = useJump();
   const collapsible = useMediaQuery('(max-width: 600px)');
   const [openSection, setOpenSection] = useState(null);
   const sectionProps = (id) => ({
@@ -115,7 +117,7 @@ export default function Footer() {
         <FooterSection title="Quick Links" {...sectionProps('links')}>
           <ul>
             <li>
-              <Link className="footer-link-btn" to="/products/">
+              <Link className="footer-link-btn" to="/" onClick={jump('products')}>
                 All Products
               </Link>
             </li>

@@ -4,6 +4,7 @@ import { categories } from '../data/catalog';
 import { ABOUT, GOOGLE_RATING, GOOGLE_REVIEW_COUNT, GOOGLE_REVIEWS, GOOGLE_REVIEWS_URL } from '../data/content';
 import { FOUNDED_YEAR } from '../config/site';
 import { categoryPath } from '../utils/paths';
+import useJump from '../hooks/useJump';
 import Icon from '../components/Icon';
 import Reveal from '../components/Reveal';
 import '../styles/AboutPage.css';
@@ -19,6 +20,7 @@ function Stars({ rating }) {
 }
 
 export default function AboutPage() {
+  const jump = useJump();
   const years = __BUILD_YEAR__ - FOUNDED_YEAR;
   return (
     <div className="abt-page">
@@ -156,7 +158,7 @@ export default function AboutPage() {
           <Link className="abt-btn abt-btn--primary" to="/contact/">
             Get in Touch
           </Link>
-          <Link className="abt-btn abt-btn--outline" to="/products/">
+          <Link className="abt-btn abt-btn--outline" to="/" onClick={jump('products')}>
             Browse Products
           </Link>
         </div>

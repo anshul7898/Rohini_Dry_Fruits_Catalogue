@@ -4,6 +4,7 @@ import useModalBehavior from '../hooks/useModalBehavior';
 import { categories } from '../data/catalog';
 import { MAIN_PHONE_TEL } from '../config/site';
 import { categoryPath } from '../utils/paths';
+import useJump from '../hooks/useJump';
 import Icon from './Icon';
 import '../styles/MobileBottomNav.css';
 
@@ -34,6 +35,7 @@ function Sheet({ open, title, onClose, children }) {
 export default function MobileBottomNav() {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
+  const jump = useJump();
   const [lastPath, setLastPath] = useState(pathname);
   if (lastPath !== pathname) {
     setLastPath(pathname);
@@ -58,11 +60,11 @@ export default function MobileBottomNav() {
           <Icon name="grid" size={22} />
           <span>Categories</span>
         </button>
-        <Link className={tabClass(pathname.startsWith('/products/') && !open)} to="/products/">
+        <Link className={tabClass(false)} to="/" onClick={jump('products')}>
           <Icon name="layers" size={22} />
           <span>Products</span>
         </Link>
-        <Link className={tabClass(false)} to="/products/#search" aria-label="Search products">
+        <Link className={tabClass(false)} to="/" onClick={jump('search')} aria-label="Search products">
           <Icon name="search" size={22} />
           <span>Search</span>
         </Link>
@@ -74,7 +76,7 @@ export default function MobileBottomNav() {
 
       <Sheet open={open} title="Shop by category" onClose={close}>
         <div className="mbn-cats">
-          <Link className="mbn-cat mbn-cat--all" to="/products/" onClick={close}>
+          <Link className="mbn-cat mbn-cat--all" to="/" onClick={jump('products', close)}>
             <span className="mbn-cat__emoji">
               <Icon name="grid" size={18} />
             </span>

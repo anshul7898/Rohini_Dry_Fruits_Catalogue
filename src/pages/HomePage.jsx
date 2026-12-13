@@ -1,4 +1,5 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import Seo from '../seo/Seo';
 import { products } from '../data/catalog';
 import { siteJsonLd } from '../seo/jsonLd';
@@ -6,6 +7,7 @@ import Hero from '../components/Hero';
 import Catalog from '../components/Catalog';
 import SearchBar from '../components/SearchBar';
 import { scrollToResults, useCatalogFilters } from '../hooks/useCatalogFilters';
+import { jumpTo } from '../hooks/useJump';
 import CategoryShowcase from '../components/CategoryShowcase';
 import ProductRail from '../components/ProductRail';
 import ProductCard from '../components/ProductCard';
@@ -17,6 +19,21 @@ const favourites = products.filter((p) => p.featured && p.hasPhoto);
 export default function HomePage() {
   const state = useCatalogFilters();
   const searchRef = useRef(null);
+
+  // Arrived from "Products" or "Search" on another page: scroll there, then
+  // forget it so a reload does not scroll again.
+  const navigate = useNavigate();
+  const { state: navState, pathname } = useLocation();
+  const pending = navState?.jump;
+  useEffect(() => {
+    if (!pending) return undefined;
+    const t = setTimeout(() => {
+      jumpTo(pending);
+      navigate(pathname, { replace: true, state: null, preventScrollReset: true });
+    }, 120);
+    return () => clearTimeout(t);
+  }, [pending, pathname, navigate]);
+
   return (
     <>
       <Seo path="/" jsonLd={siteJsonLd()} />

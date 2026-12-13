@@ -13,6 +13,7 @@ import heroPineapple from '../assets/site/DryPinapple.webp';
 import { GOOGLE_RATING, GOOGLE_REVIEW_COUNT, GOOGLE_REVIEWS_URL, TRUST_ITEMS } from '../data/content';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { useBrowserValue } from '../hooks/useHydrated';
+import useJump from '../hooks/useJump';
 import Icon from './Icon';
 
 const HERO_INTERVAL_MS = 5000;
@@ -36,6 +37,7 @@ const HERO_SLIDES = [
 
 
 export default function Hero() {
+  const jump = useJump();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [pointerOver, setPointerOver] = useState(false);
@@ -117,7 +119,7 @@ export default function Hero() {
         </h2>
         <p>Explore our range of handpicked dry fruits, nuts &amp; spices from trusted sources, in one catalogue.</p>
         <div className="hero-actions">
-          <Link to="/products/" className="hero-btn">
+          <Link to="/" className="hero-btn" onClick={jump('products')}>
             Explore Products
           </Link>
           <Link to="/contact/" className="hero-btn-outline">

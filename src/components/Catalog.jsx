@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import useJump from '../hooks/useJump';
 import {
   ALL_TAGS,
   QUICK_PICKS,
@@ -35,6 +36,7 @@ function FilterClear({ title, onClear }) {
  * fixed and its pills lead to the other category pages.
  */
 export default function Catalog({ state, lockedCategory = '', title = 'All Products' }) {
+  const jump = useJump();
   const { filters, set, clear } = state;
   const [showFilters, setShowFilters] = useState(false);
   const [visible, setVisible] = useState(PAGE_SIZE);
@@ -87,7 +89,13 @@ export default function Catalog({ state, lockedCategory = '', title = 'All Produ
     // A category page links to the others; elsewhere the list filters in place.
     if (lockedCategory) {
       return (
-        <Link key={slug || 'all'} className={className} to={slug ? categoryPath(slug) : '/products/'} aria-current={on ? 'page' : undefined}>
+        <Link
+          key={slug || 'all'}
+          className={className}
+          to={slug ? categoryPath(slug) : '/'}
+          onClick={slug ? undefined : jump('products')}
+          aria-current={on ? 'page' : undefined}
+        >
           {inner}
         </Link>
       );
@@ -110,7 +118,13 @@ export default function Catalog({ state, lockedCategory = '', title = 'All Produ
     );
     if (lockedCategory) {
       return (
-        <Link key={slug || 'all'} className={className} to={slug ? categoryPath(slug) : '/products/'} aria-current={on ? 'page' : undefined}>
+        <Link
+          key={slug || 'all'}
+          className={className}
+          to={slug ? categoryPath(slug) : '/'}
+          onClick={slug ? undefined : jump('products')}
+          aria-current={on ? 'page' : undefined}
+        >
           {inner}
         </Link>
       );
