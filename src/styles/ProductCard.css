@@ -1,0 +1,968 @@
+.product-card {
+  background: var(--color-white);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  transition:
+    transform var(--transition-base),
+    box-shadow var(--transition-base),
+    border-color var(--transition-base);
+  text-align: left;
+  overflow: hidden;
+  /* Lets the footer adapt to the card's own width (see the @container rule
+     below). Safe because every card's width comes from its grid cell or
+     rail slot, never from its content. */
+  container-type: inline-size;
+  /* Staggered entrance. --i is the card's index in the grid, set inline by
+     ProductCard, so a row of cards resolves in sequence rather than all
+     snapping in at once. Keys are stable, so this does not replay when an
+     unrelated filter re-renders the grid.
+     Fill mode is backwards, not both: a finished animation that keeps
+     holding its end transform outranks :hover, which silently cancelled the
+     hover lift below. */
+  animation: cardIn 0.5s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* A modest lift with a warm, soft shadow. The old 6px jump and amber border
+   made a grid of cards feel jumpy as the pointer crossed it. */
+.product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+  border-color: rgba(224, 161, 92, 0.55);
+}
+
+/* Slides up over the photo on hover — makes it obvious the whole card is a
+   link, which a bare image does not communicate. */
+.product-peek {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0.55rem 0.85rem;
+  background: linear-gradient(
+    180deg,
+    rgba(42, 26, 12, 0) 0%,
+    rgba(42, 26, 12, 0.82) 100%
+  );
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  text-align: center;
+  transform: translateY(100%);
+  transition: transform var(--transition-base);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.product-card:hover .product-peek {
+  transform: translateY(0);
+}
+
+.product-badges-overlay {
+  position: absolute;
+  top: var(--sp-2);
+  left: var(--sp-2);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.product-tag {
+  /* color-primary is only ~3.3:1 against white text, under the 4.5:1 AA
+     floor for text this size - primary-dark reaches ~4.7:1. */
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--color-primary-dark);
+  color: var(--color-white);
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  box-shadow: var(--shadow-sm);
+}
+
+.product-tag--organic {
+  background: var(--color-success);
+}
+
+/* An automatic offer (Admin > Offers): a sale in deep rust, a quantity deal
+   in the shop's amber-brown. White text on both stays above 4.5:1. */
+.product-tag--sale {
+  background: #9a2a1c;
+}
+
+.product-tag--deal {
+  background: #8a4b0f;
+}
+
+.product-tag--bxgy {
+  background: #0b5650;
+}
+
+.product-tag--combo {
+  background: #6b2d7e;
+}
+
+/* Gold is ornament-only elsewhere in the palette; a "premium" mark is exactly
+   that, so it is the one badge that gets it. Espresso text, because white on
+   gold falls well under the contrast floor at this size. */
+.product-tag--premium {
+  background: var(--gradient-gold);
+  color: var(--color-espresso);
+  box-shadow: 0 1px 3px rgba(42, 26, 12, 0.25);
+}
+
+.product-image-wrapper {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background:
+    radial-gradient(circle at top, rgba(255, 255, 255, 0.96), var(--color-cream));
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.product-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--transition-base);
+  display: block;
+}
+
+
+.image-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 0.35rem;
+  background:
+    linear-gradient(140deg, rgba(255, 248, 240, 0.96), var(--color-primary-tint));
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  text-align: center;
+  padding: var(--sp-4);
+}
+
+.image-placeholder__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--color-border);
+  color: var(--color-primary);
+  font-size: 1.1rem;
+}
+
+.product-body {
+  padding: var(--sp-4) 1.1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 0.4rem;
+}
+
+/* Only shown for third-party brands now, so it is a quiet line of small caps
+   above the name rather than a bordered pill competing with it. */
+.product-brand-badge {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  /* The gold token (#a9781c) reads 3.9:1 on the white card, under the 4.5:1
+     small text needs; this deeper gold is 5.6:1 and still reads as gold. */
+  color: #8a6012;
+}
+
+.product-name {
+  margin: 0;
+  font-size: 1.16rem;
+  font-weight: 700;
+  color: var(--color-text);
+  line-height: 1.25;
+  transition: color var(--transition-fast);
+  /* An admin can type a 100+ character name; uncut it ran to five lines here
+     and seven on a phone. The link carries the full name as its title. */
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.product-card:hover .product-name {
+  color: var(--color-primary-text);
+}
+
+/* The name is the card's link: it looks like the heading it replaces. */
+.product-name-link {
+  color: inherit;
+  text-decoration: none;
+  border-radius: 4px;
+}
+
+/* Drawn inside the text: the name's three-line clip would cut off a ring
+   drawn outside it. */
+.product-name-link:focus-visible {
+  outline: 2px solid var(--color-primary-dark);
+  outline-offset: -2px;
+}
+
+.product-description {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  line-height: 1.55;
+  /* Capped at two lines so every card in a row starts its pack chips, rating
+     and price at the same height - an unclamped description made a one-line
+     product and a three-line one sit on visibly different rhythms side by
+     side.
+
+     No flex:1 here: as a flex child, growing stretches the box past the two
+     lines the clamp sizes it to, so overflow:hidden stops clipping and a
+     third line renders below the ellipsis. The leftover space is absorbed by
+     margin-top:auto on .product-footer instead. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Row gap is 12px so the chips' invisible hit areas (below) never overlap a
+   chip on the row above when the sizes wrap. */
+.product-pack-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 0.4rem;
+  margin-top: 0.35rem;
+}
+
+/* Slim pills. They used to be drawn at the full 44px touch target, which on
+   labels as short as "1kg" made solid circles that dominated the card. The
+   drawn chip is now 32px and a transparent ::after carries the target out to
+   44px, so tapping is exactly as easy as before. */
+.product-pack-chip {
+  position: relative;
+  border: 1px solid var(--color-border);
+  background: var(--color-white);
+  /* primary-dark on a light chip background is just under the 4.5:1 AA floor
+     for this size of text - this shade clears it while staying in the same
+     brand orange-brown family. */
+  color: #8a4f12;
+  border-radius: var(--radius-pill);
+  padding: 0 0.8rem;
+  min-width: 44px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.product-pack-chip::after {
+  content: '';
+  position: absolute;
+  inset: -6px -2px;
+}
+
+.product-pack-chip:hover {
+  border-color: var(--color-primary-light);
+  background: var(--color-cream);
+}
+
+/* Selection reads as an outlined, tinted pill rather than a solid fill, so a
+   row of cards doesn't turn into a row of amber dots. */
+.product-pack-chip--active,
+.product-pack-chip--active:hover {
+  background: var(--color-primary-tint);
+  color: #7a4510;
+  border-color: var(--color-primary-dark);
+  box-shadow: inset 0 0 0 1px var(--color-primary-dark);
+}
+
+.product-pack-chip--out {
+  opacity: 0.5;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+.product-pack-chip--out:hover {
+  border-color: var(--color-border);
+  background: var(--color-white);
+}
+
+/* ─── Tag chips on card ─── */
+.product-tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.25rem;
+}
+/* A quiet neutral chip in the page's own warm greys, so tags read as metadata
+   rather than as a second row of calls to action. */
+.product-tag-chip {
+  display: inline-block;
+  background: var(--color-cream);
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 0.15rem 0.5rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+  font-family: inherit;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast);
+  line-height: 1.5;
+}
+.product-tag-chip:hover {
+  background: var(--color-primary-tint);
+  border-color: var(--color-primary-light);
+  color: var(--color-primary-text);
+}
+.product-tag-chip--active {
+  background: var(--color-primary-dark);
+  color: #fff;
+  border-color: var(--color-primary-dark);
+}
+
+/* Price on the left, its action on the right. flex-wrap lets the action drop
+   to a full-width row of its own on cards too narrow to hold both, instead
+   of squeezing the label. */
+.product-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 0.75rem;
+  /* auto, not a fixed value: this is what keeps the price rail bottom-aligned
+     across a row of cards whose descriptions, chips and tag rows differ in
+     height. Collapses to the body's own gap when there is no slack. */
+  margin-top: auto;
+  padding-top: 0.85rem;
+  border-top: 1px dashed var(--color-border);
+}
+
+.product-price-block {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 0.4rem;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+
+.product-mrp {
+  margin-left: 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  letter-spacing: 0;
+  text-decoration: line-through;
+  white-space: nowrap;
+}
+
+/* The saving, beside the price (it drops under it only when the card is too
+   narrow): large enough to read at a glance. */
+.product-off {
+  align-self: center;
+  padding: 3px 7px;
+  border-radius: var(--radius-sm);
+  background: var(--color-success);
+  color: var(--color-white);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.product-price {
+  font-size: 1.32rem;
+  font-weight: 800;
+  color: var(--color-text);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+/* "From" prices sit beside the offer pill, so they run a little smaller to
+   keep both on one line in a narrow card. */
+.product-price--from {
+  font-size: 1.2rem;
+}
+
+.product-price__from {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--color-text-muted);
+}
+
+/* Add to Cart is the storefront's primary conversion action, so it carries the
+   primary brand colour. It used to be navy that flipped to orange on hover,
+   which inverted the brand/accent relationship used everywhere else. */
+.product-btn {
+  flex: 1 1 auto;
+  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  background: var(--gradient-primary);
+  color: var(--color-white);
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: 0 1.1rem;
+  min-height: 42px;
+  font-size: 0.85rem;
+  font-family: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  letter-spacing: 0.01em;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 2px 6px rgba(168, 98, 26, 0.18);
+  transition:
+    filter var(--transition-base),
+    box-shadow var(--transition-base),
+    transform var(--transition-fast);
+  text-align: center;
+}
+
+.product-btn:hover {
+  filter: brightness(1.07);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    var(--shadow-hover);
+  transform: translateY(-1px);
+}
+
+.product-btn:active {
+  transform: translateY(0);
+  filter: brightness(0.97);
+}
+
+.product-btn:disabled {
+  background: var(--color-cream);
+  border: 1px dashed var(--color-border);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.product-btn:disabled:hover {
+  filter: none;
+  transform: none;
+}
+
+/* Card hover glow.
+   This used to live on .product-card::after at z-index:-1, where it never
+   rendered: un-hovered, the card established no stacking context, so the layer
+   escaped to an ancestor and painted behind the card's own opaque background.
+
+   It now hangs off the image wrapper rather than the card. Putting it back on
+   the card would mean re-layering the card's children to keep the wash off the
+   price and the Add to Cart button — and the card's direct children include
+   the absolutely-positioned badge overlay and wishlist button, which a blanket
+   child rule would knock out of position. The image well is already
+   position:relative with overflow:hidden and a single child, so it can host
+   the effect with nothing else to disturb. */
+.product-image-wrapper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    160deg,
+    rgba(198, 124, 38, 0) 45%,
+    rgba(198, 124, 38, 0.16) 100%
+  );
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--transition-base);
+}
+
+.product-card:hover .product-image-wrapper::after {
+  opacity: 1;
+}
+
+/* Wishlist button */
+.product-wishlist-btn {
+  position: absolute;
+  top: var(--sp-2);
+  right: var(--sp-2);
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  cursor: pointer;
+  color: var(--color-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+  transition:
+    transform var(--transition-fast),
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+  box-shadow: var(--shadow-sm);
+}
+.product-wishlist-btn:hover {
+  transform: scale(1.15);
+  background: var(--color-white);
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-md);
+}
+.product-wishlist-btn--active {
+  background: #fff0f0;
+  border-color: #f87171;
+  color: #e0362c;
+}
+.product-wishlist-btn--active:hover {
+  background: #ffe4e4;
+  border-color: #ef4444;
+}
+
+/* The heart pops once when it fills, so the save registers without a toast. */
+.product-wishlist-btn--active .rdf-icon {
+  animation: productHeartPop 460ms var(--ease-spring);
+}
+
+@keyframes productHeartPop {
+  0% {
+    transform: scale(0.6);
+  }
+  55% {
+    transform: scale(1.3);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ── Quick view ──
+   A frosted pill that rises from the foot of the photo on hover, and a round
+   icon button that is always visible on touch screens (no hover there). */
+.product-quickview-btn {
+  position: absolute;
+  left: 50%;
+  bottom: 0.75rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 38px;
+  padding: 0 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--color-espresso);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  transform: translate(-50%, 12px);
+  transition:
+    opacity var(--transition-base),
+    transform 320ms var(--ease-out),
+    background var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.product-card:hover .product-quickview-btn,
+.product-quickview-btn:focus-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.product-quickview-btn:hover {
+  background: var(--color-espresso);
+  border-color: var(--color-espresso);
+  color: #fff;
+}
+
+@media (hover: none) {
+  .product-quickview-btn,
+  .product-card:hover .product-quickview-btn {
+    left: auto;
+    right: var(--sp-2);
+    bottom: var(--sp-2);
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 50%;
+    opacity: 1;
+    transform: none;
+  }
+
+  .product-quickview-btn__label {
+    display: none;
+  }
+
+  /* A card this narrow (two-up on a 280px phone) has a photo about 80px
+     tall, too short for the 44px heart above and this button below on the
+     same side: the heart covered it and it could not be tapped. */
+  @container (max-width: 130px) {
+    .product-quickview-btn,
+    .product-card:hover .product-quickview-btn {
+      left: var(--sp-2);
+      right: auto;
+    }
+  }
+}
+
+/* ── In-cart stepper ── replaces Add to Cart once that pack is in the cart. */
+.product-stepper {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  min-height: 42px;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-tint);
+  border: 1.5px solid var(--color-primary-light);
+  animation: productStepperIn 380ms var(--ease-spring);
+}
+
+@keyframes productStepperIn {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.product-stepper__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--gradient-primary);
+  color: #fff;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    var(--shadow-sm);
+  transition:
+    transform var(--transition-fast),
+    filter var(--transition-fast);
+}
+
+.product-stepper__btn:hover {
+  filter: brightness(1.08);
+}
+
+.product-stepper__btn:active {
+  transform: scale(0.88);
+}
+
+.product-stepper__count {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-primary-text);
+  white-space: nowrap;
+}
+
+/* On a narrow card the stepper drops its "in cart" word so it still fits
+   beside the price; the count and the cart badge carry the meaning. */
+@container (max-width: 280px) {
+  .product-stepper__suffix {
+    display: none;
+  }
+}
+
+.product-stepper__count strong {
+  display: inline-block;
+  font-size: 1rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  animation: productCountBump 360ms var(--ease-spring);
+}
+
+@keyframes productCountBump {
+  0% {
+    transform: scale(0.5);
+  }
+  60% {
+    transform: scale(1.3);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Touch screens: pack-size chips reach 44px through their ::after hit area,
+   and tag chips now do the same - grown with padding they turned into tall
+   44px blocks that looked like buttons, not tags. The wishlist heart is
+   icon-only, so it just grows directly, and the cart action gets the full
+   44px height. */
+@media (max-width: 768px) {
+  .product-tags-row {
+    gap: 0.75rem 0.4rem;
+  }
+
+  .product-tag-chip {
+    position: relative;
+    padding: 0.2rem 0.55rem;
+    font-size: 0.7rem;
+  }
+
+  .product-tag-chip::after {
+    content: '';
+    position: absolute;
+    inset: -10px -2px;
+  }
+
+  .product-wishlist-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .product-btn,
+  .product-stepper {
+    min-height: 44px;
+  }
+}
+
+/* Two-up on phones (see .product-grid) leaves each card ~170px wide, so the
+   type and padding come down to match. Button heights deliberately do NOT
+   shrink - those are the 44px touch targets set above. */
+@media (max-width: 560px) {
+  /* At 173px wide the 4/3 photo alone was 128px tall - almost a third of
+     the whole card - before any text below it. A slightly wider crop
+     keeps the product recognisable while giving back real height. */
+  .product-image-wrapper {
+    aspect-ratio: 3 / 2;
+  }
+
+  .product-body {
+    padding: 0.6rem 0.7rem 0.65rem;
+    gap: 0.25rem;
+  }
+
+  .product-name {
+    font-size: 0.95rem;
+  }
+
+  .product-description {
+    font-size: 0.74rem;
+    line-height: 1.45;
+    /* One line here, not two - two-up cards are narrow enough that a
+       second line of description reads as filler, and it was the single
+       biggest chunk of height between the title and the pack sizes. */
+    -webkit-line-clamp: 1;
+  }
+
+  .product-price {
+    font-size: 1.05rem;
+  }
+
+  .product-mrp {
+    margin-left: 0.35rem;
+    font-size: 0.82rem;
+  }
+
+  .product-off {
+    padding: 2px 8px;
+    font-size: 0.74rem;
+  }
+
+  /* Three chips must fit across ~150px, so they tighten and the gap with
+     them. The hit area still reaches 44px tall. */
+  .product-pack-row {
+    gap: 0.75rem 0.3rem;
+  }
+
+  .product-pack-chip {
+    padding: 0 0.5rem;
+    min-width: 0;
+    height: 30px;
+    font-size: 0.7rem;
+  }
+
+  .product-pack-chip::after {
+    inset: -7px -1px;
+  }
+
+  .product-btn {
+    padding: 0 0.5rem;
+    font-size: 0.82rem;
+    gap: 0.3rem;
+  }
+
+  .product-stepper__count {
+    font-size: 0.72rem;
+  }
+
+  /* "5 options" and the "Choose options" button say it; the hint wrapped
+     to two more lines here, making these cards taller than their row. */
+  .product-options-note__hint {
+    display: none;
+  }
+
+  /* 360px-class phones leave ~140px inside each card: just enough for
+     "250g 500g 1kg" on one line with this padding. */
+  @media (max-width: 400px) {
+    .product-pack-row {
+      gap: 0.75rem 0.2rem;
+    }
+
+    .product-pack-chip {
+      padding: 0 0.38rem;
+      font-size: 0.68rem;
+    }
+  }
+
+  /* Too narrow for price and action side by side: price above, then the
+     action across the card's full width. */
+  .product-footer {
+    /* margin-top stays auto - overriding it here would break the
+       bottom-aligned price rail on exactly the layout that needs it most. */
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+    padding-top: 0.5rem;
+  }
+}
+
+/* ── Products that come in many sizes, flavours and weights ──
+   The card does not offer one pack to add; it says how many there are and
+   opens the chooser. */
+.product-options-note {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  min-height: 34px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--color-primary-text);
+}
+
+.product-options-note__hint {
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.product-btn--options {
+  background: var(--color-white);
+  color: var(--color-primary-text);
+  border: 1.5px solid var(--color-primary);
+  box-shadow: none;
+}
+
+.product-btn--options:hover {
+  background: var(--color-primary-tint);
+  filter: none;
+}
+
+.product-btn--options::after {
+  display: none;
+}
+
+/* ── The photo while the pointer rests on the card ──
+   It pushes in slowly, and where a product has a back photo that one fades
+   in over the front (ProductCard fetches it on the first hover only). Both
+   stay inside the clipped image well, so nothing else on the card moves.
+   With reduced motion the second photo still appears, it just does not
+   travel; the photo's own fade-in (.rdf-photo, effects.css) is an
+   animation, so the transition below does not disturb it. */
+.product-image-back {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 480ms var(--ease-out),
+    transform 900ms var(--ease-out);
+}
+
+.product-card:hover .product-image-back,
+.product-card:focus-within .product-image-back {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .product-image {
+    transition: transform 900ms var(--ease-out);
+  }
+
+  .product-card:hover .product-image,
+  .product-card:focus-within .product-image {
+    transform: scale(1.06);
+  }
+
+  .product-image-back {
+    transform: scale(1.04);
+  }
+
+  .product-card:hover .product-image-back,
+  .product-card:focus-within .product-image-back {
+    transform: none;
+  }
+}

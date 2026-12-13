@@ -1,0 +1,2173 @@
+.pdp-page {
+  /* <main> is a column flex container - an auto cross-axis margin on a flex
+     item suppresses stretch and falls back to sizing near max-content
+     instead of the available space, so this page never shrank below
+     ~1012px on any viewport. An explicit width makes the size intentional
+     again; max-width + the auto margins still center it on wide screens. */
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: var(--sp-6) var(--sp-5) var(--sp-10);
+}
+
+/* ── Breadcrumb ─────────────────────────────────────── */
+.pdp-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-5);
+  font-size: var(--fs-sm);
+  color: var(--color-text-muted);
+}
+.pdp-breadcrumb-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--color-primary-tint);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  /* Darker than --color-primary: that was 2.9:1 on the tinted pill. */
+  color: #8f5316;
+  cursor: pointer;
+  padding: 0.5rem 1.1rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-family: inherit;
+  text-decoration: none;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+.pdp-breadcrumb-link:hover {
+  background: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+  color: #fff;
+}
+.pdp-breadcrumb-sep {
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-primary-light);
+}
+.pdp-breadcrumb-current {
+  color: var(--color-text-muted);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+/* ── Main Grid ──────────────────────────────────────── */
+/* Photo top-left, description beneath it, the info column spanning both rows
+   on the right. Stacked on a phone the order becomes photo, info (price and
+   Add to Cart), then description - the buy box used to sit below the whole
+   description there. */
+.pdp-grid {
+  display: grid;
+  /* minmax(0, ...) rather than 1fr: a plain 1fr track grows to fit its
+     longest unbreakable word, so a description holding one long string
+     pushed the page to 3,000px wide at every screen size. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    'image info'
+    'desc info';
+  grid-template-rows: auto 1fr;
+  column-gap: var(--sp-8);
+  align-items: start;
+}
+.pdp-image-col {
+  grid-area: image;
+}
+.pdp-info-col {
+  grid-area: info;
+}
+.pdp-grid > .pdp-desc-block {
+  grid-area: desc;
+}
+@media (max-width: 768px) {
+  .pdp-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'image'
+      'info'
+      'desc';
+    grid-template-rows: auto;
+    row-gap: var(--sp-6);
+  }
+  .pdp-grid > .pdp-desc-block {
+    margin: 0;
+  }
+}
+
+/* Loading skeleton - the page's own shape. */
+.pdp-sk-image {
+  aspect-ratio: 1 / 1;
+  height: auto;
+  border-radius: var(--radius-lg);
+}
+.pdp-sk-title {
+  height: 2.4rem;
+  width: 70%;
+  margin-bottom: var(--sp-4);
+}
+.pdp-sk-short {
+  width: 55%;
+}
+.pdp-sk-buybox {
+  height: 230px;
+  margin: var(--sp-5) 0 var(--sp-4);
+}
+.pdp-sk-panel {
+  height: 120px;
+}
+
+/* ── Image Column ───────────────────────────────────── */
+.pdp-image-col {
+}
+/* The frame is a mount, not a crop: a white border band carries the photo on a
+   warm mat, so the shot reads as a gallery plate at the top of the page. */
+.pdp-image-frame {
+  position: relative;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-3);
+  box-shadow: var(--shadow-feature);
+}
+.pdp-image-mat {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Aspect handling unchanged - it just lives on the mat now that the frame
+     carries padding around it. */
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: calc(var(--radius-lg) - 6px);
+  background: radial-gradient(
+    circle at 50% 38%,
+    var(--color-white) 0%,
+    var(--color-cream) 58%,
+    var(--color-primary-tint) 100%
+  );
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+/* The photo itself is the open-full-size control. Reset the button chrome so
+   it looks exactly like the plain image it replaced. With a mouse the photo
+   enlarges around the pointer (the magnifier rules at the end of this file);
+   it never moves on its own. */
+.pdp-image-open {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  font: inherit;
+}
+.pdp-main-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  animation: pdpImageIn 420ms ease both;
+}
+/* A small static cue in the corner, so it is obvious the photo opens. */
+.pdp-image-expand {
+  position: absolute;
+  right: 0.7rem;
+  bottom: 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: var(--radius-pill);
+  background: rgba(26, 12, 0, 0.62);
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+@media (max-width: 480px) {
+  .pdp-image-expand__label {
+    display: none;
+  }
+  .pdp-image-expand {
+    padding: 0.55rem;
+  }
+}
+@keyframes pdpImageIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Front/back/nutrition toggle - only rendered when a product has more than
+   just the front photo, so it never appears as an empty row otherwise. */
+.pdp-image-tabs {
+  display: flex;
+  gap: var(--sp-3);
+  margin-top: var(--sp-3);
+}
+/* A thumbnail strip: each photo as a small tile with its label beneath. */
+.pdp-image-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition:
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+.pdp-image-tab:hover {
+  border-color: var(--color-primary);
+  color: var(--color-text);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+.pdp-image-tab--active {
+  border-color: var(--color-primary);
+  color: var(--color-primary-text, var(--color-text));
+  background: var(--color-primary-tint);
+}
+.pdp-image-tab-thumb {
+  width: 64px;
+  height: 64px;
+  border-radius: calc(var(--radius-md) - 4px);
+  object-fit: cover;
+  background: var(--color-cream);
+}
+
+.pdp-image-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+.pdp-image-placeholder span {
+  font-size: 3.5rem;
+}
+/* One stack, so an organic bestseller lists both chips instead of piling them
+   on the same corner. */
+.pdp-badge-stack {
+  position: absolute;
+  /* Frame padding + a small inset, so the chips sit on the mat rather than
+     straddling the mount's edge. */
+  top: var(--sp-5);
+  left: var(--sp-5);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: calc(100% - var(--sp-6));
+}
+.pdp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  box-shadow: var(--shadow-sm);
+}
+/* Solid warm/success chips, matching the catalogue cards. The old pale
+   yellow / lavender pills read as three unrelated systems. */
+.pdp-badge--organic {
+  background: var(--color-success);
+  color: var(--color-white);
+}
+.pdp-badge--best {
+  background: var(--color-primary-dark);
+  color: var(--color-white);
+}
+/* The premium mark is the one place gold is allowed to fill a surface. Espresso
+   text on it, because white on gold does not clear contrast. */
+.pdp-badge--premium {
+  background: var(--gradient-gold);
+  color: var(--color-espresso);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    var(--shadow-sm);
+}
+.pdp-badge--premium .rdf-icon {
+  color: var(--color-espresso);
+}
+
+/* ── Info Column ────────────────────────────────────── */
+.pdp-info-col {
+}
+/* Another maker's name above the title (the house label is not named). */
+.pdp-brand {
+  margin: 0 0 var(--sp-1);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-primary-text);
+}
+
+.pdp-product-name {
+  /* Size is deliberate - left as set. Only the family changes, so the one real
+     heading on the page is in the display serif used for headings elsewhere. */
+  font-size: 2.6rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0 0 var(--sp-3);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  /* A long unbroken name must not push the 390px layout sideways. */
+  overflow-wrap: anywhere;
+}
+.pdp-rating-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: var(--sp-3);
+}
+.pdp-star-display {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+/* Ratings are gold everywhere on this page - the read-only stars, the input
+   stars and the distribution bars all use the one ornament colour. */
+.pdp-star {
+  display: inline-flex;
+  color: #dfd4c6;
+}
+.pdp-star--on {
+  color: var(--color-gold);
+}
+.pdp-rating-val {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--color-text);
+}
+.pdp-rating-count {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+.pdp-short-desc {
+  font-size: 0.95rem;
+  color: var(--color-text-muted);
+  line-height: 1.65;
+  margin: 0 0 var(--sp-5);
+  overflow-wrap: anywhere;
+}
+
+/* ── Buy box ────────────────────────────────────────── */
+/* Price, stock, pack size, quantity and Add to Cart are one decision, so they
+   sit on one panel. A gold hairline caps it - the only ornament it needs. */
+.pdp-buybox {
+  position: relative;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-5);
+  margin-bottom: var(--sp-5);
+  box-shadow: var(--shadow-md);
+}
+.pdp-buybox::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--rule-gold);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+/* Inside the panel the rows sit closer together - their standalone bottom
+   margins were spacing them apart on the page background. */
+.pdp-buybox .pdp-stock,
+.pdp-buybox .pdp-variants {
+  margin-bottom: var(--sp-4);
+}
+.pdp-buybox .pdp-action-row {
+  margin-bottom: 0;
+}
+.pdp-buybox > :last-child {
+  margin-bottom: 0;
+}
+
+/* Reassurance under the primary action. Both lines repeat promises the cart and
+   checkout pages already make. */
+.pdp-reassure {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-5);
+  list-style: none;
+  margin: var(--sp-4) 0 0;
+  padding: var(--sp-4) 0 0;
+  border-top: 1px solid var(--color-border);
+}
+.pdp-reassure-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+.pdp-reassure-item .rdf-icon {
+  color: var(--color-gold-text);
+  flex: 0 0 auto;
+}
+
+/* ── Price ──────────────────────────────────────────── */
+.pdp-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+  flex-wrap: wrap;
+}
+/* The price is the page's number, not a brand accent - it reads as text with
+   tabular figures so digits line up between variants. */
+.pdp-price {
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  color: var(--color-text);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.pdp-compare-price {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+  font-variant-numeric: tabular-nums;
+}
+.pdp-discount-badge {
+  background: var(--color-success);
+  color: var(--color-white);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 4px 9px;
+  border-radius: var(--radius-sm);
+}
+
+/* ── Stock ──────────────────────────────────────────── */
+.pdp-stock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--color-success);
+  background: rgba(26, 122, 60, 0.08);
+  border-radius: var(--radius-pill);
+  padding: 5px 12px;
+  margin-bottom: var(--sp-4);
+}
+.pdp-stock--out {
+  color: var(--color-danger);
+  background: rgba(192, 57, 43, 0.08);
+}
+.pdp-stock--low {
+  color: var(--color-primary-text);
+  background: var(--color-primary-tint);
+}
+
+/* ── Variants ───────────────────────────────────────── */
+/* Quiet eyebrow labels ("Choose Pack Size", "Description", "Your Rating") -
+   they mark a section without competing with the product name. */
+.pdp-section-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--color-text-muted);
+  margin: 0 0 var(--sp-2);
+}
+/* One ruled-heading treatment, shared by every section opener on the page:
+   a short gold hairline that fades at both ends. The related-products heading
+   is reached through the reviews wrapper so the rule stays scoped to this
+   page and does not restyle that component anywhere else. */
+.pdp-ruled,
+.pdp-reviews-section .rp-title {
+  position: relative;
+  padding-bottom: 11px;
+}
+.pdp-ruled::after,
+.pdp-reviews-section .rp-title::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 72px;
+  height: 2px;
+  background: var(--rule-gold);
+}
+
+.pdp-variants {
+  margin-bottom: var(--sp-5);
+}
+.pdp-variant-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+.pdp-variant-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 9px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-cream);
+  cursor: pointer;
+  transition:
+    border-color var(--transition-base),
+    background var(--transition-base),
+    color var(--transition-base),
+    box-shadow var(--transition-base),
+    transform var(--transition-fast);
+  min-width: 92px;
+  font-family: inherit;
+}
+.pdp-variant-btn:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  background: var(--color-primary-tint);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+/* Selected pack size fills with the brand colour, the same active state the
+   catalogue cards use. The floating tick badge is gone - a filled chip already
+   reads as chosen. */
+.pdp-variant-btn--active {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+}
+.pdp-variant-btn--active .pdp-vname {
+  color: var(--color-white);
+}
+.pdp-variant-btn--active .pdp-vprice {
+  color: rgba(255, 255, 255, 0.9);
+}
+/* Sold out but still choosable (to ask for a back-in-stock email): faded
+   with a dashed edge, and full strength once chosen. */
+.pdp-variant-btn--out {
+  opacity: 0.7;
+  border-style: dashed;
+}
+.pdp-variant-btn--out.pdp-variant-btn--active {
+  opacity: 1;
+}
+.pdp-vname {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+.pdp-vprice {
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  /* --color-primary itself is only 3.33:1 on white and 2.85:1 on the
+     --color-primary-tint hover background - both under the 4.5:1 minimum
+     for this size text. This shade clears both. */
+  color: #8a5015;
+  margin-top: 2px;
+}
+.pdp-vout {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-danger);
+  margin-top: 2px;
+}
+
+/* ── Add to Cart ────────────────────────────────────── */
+.pdp-action-row {
+  display: flex;
+  gap: var(--sp-3);
+  align-items: center;
+  margin-bottom: var(--sp-6);
+  flex-wrap: wrap;
+}
+.pdp-qty-control {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-white);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.pdp-qty-btn {
+  background: var(--color-cream);
+  border: none;
+  font-size: 1.15rem;
+  width: 44px;
+  height: 46px;
+  cursor: pointer;
+  color: var(--color-primary-text);
+  font-weight: 700;
+  transition: background var(--transition-fast), color var(--transition-fast);
+  font-family: inherit;
+}
+.pdp-qty-btn:hover {
+  background: var(--color-primary-tint);
+}
+.pdp-qty-val {
+  width: 46px;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+.pdp-cart-btn {
+  position: relative;
+  /* Clips the gloss sweep to the pill. The button's own focus outline is
+     unaffected - overflow only clips descendants. */
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  flex: 1;
+  min-width: 160px;
+  padding: 13px 24px;
+  background: var(--gradient-primary);
+  color: var(--color-white);
+  border: none;
+  border-radius: var(--radius-pill);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    var(--shadow-md);
+  transition:
+    box-shadow var(--transition-base),
+    transform var(--transition-fast),
+    filter var(--transition-base);
+  font-family: inherit;
+}
+.pdp-cart-btn:hover {
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    var(--shadow-hover);
+  transform: translateY(-1px);
+}
+.pdp-cart-btn:active {
+  transform: translateY(0);
+  filter: brightness(0.98);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    var(--shadow-sm);
+}
+.pdp-cart-btn--added {
+  background: linear-gradient(135deg, #22954a, var(--color-success));
+}
+/* One flourish for this area: a light sweep crosses the button on hover. */
+.pdp-cart-btn::after {
+  content: '';
+  position: absolute;
+  top: -25%;
+  left: -60%;
+  width: 40%;
+  height: 150%;
+  background: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.34) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-18deg);
+  pointer-events: none;
+  transition: left 620ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.pdp-cart-btn:hover::after {
+  left: 130%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pdp-cart-btn::after {
+    transition: none;
+  }
+  .pdp-cart-btn:hover::after {
+    left: -60%;
+  }
+}
+
+/* ── Description ────────────────────────────────────── */
+.pdp-desc-block {
+  /* The price-drop panel sits directly above and has its own padded box, so
+     without a top margin the two labels collide visually. */
+  margin: var(--sp-6) 0 var(--sp-5);
+}
+.pdp-description {
+  font-size: 0.92rem;
+  color: var(--color-text-muted);
+  line-height: 1.7;
+  margin: 0;
+  /* Keeps the paragraph breaks the admin typed, and breaks a long unbroken
+     string instead of letting it run out of its column. */
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* ── Nutrition ──────────────────────────────────────── */
+.pdp-nutrition-block {
+  margin-top: var(--sp-4);
+  background: var(--color-cream);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--sp-4);
+  box-shadow: var(--shadow-sm);
+}
+.pdp-per100 {
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  margin-left: 6px;
+}
+.pdp-nutrition-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-3);
+  margin-top: var(--sp-2);
+}
+.pdp-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.pdp-qty-btn[aria-disabled='true'] {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.pdp-qty-btn[aria-disabled='true']:hover {
+  background: var(--color-cream);
+}
+@media (max-width: 480px) {
+  .pdp-nutrition-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Same compact size as every other page's back/home pill. */
+  .pdp-breadcrumb-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.95rem;
+  }
+
+  /* The frame was filling the full column width (~90% of the screen) -
+     capping it keeps the product visible without the photo dominating
+     the page above the fold. 340px fills a 360-390px phone's column (the
+     photo is what sells the product), and the thinner band keeps the name
+     in view below it. */
+  .pdp-image-frame {
+    max-width: 340px;
+    margin: 0 auto;
+    padding: var(--sp-2);
+  }
+
+  /* 2.6rem is sized for the desktop two-column layout; stacked full-width
+     on a phone it towers over everything below it. */
+  .pdp-product-name {
+    font-size: var(--fs-xl);
+  }
+
+  .pdp-price {
+    font-size: var(--fs-xl);
+  }
+  .pdp-compare-price {
+    font-size: 0.9rem;
+  }
+
+  .pdp-variant-btn {
+    padding: 7px 14px;
+    min-width: 78px;
+  }
+  .pdp-vname {
+    font-size: 0.75rem;
+  }
+  .pdp-vprice {
+    font-size: 0.7rem;
+  }
+
+  .pdp-qty-btn {
+    width: 44px;
+  }
+
+  .pdp-cart-btn {
+    padding: 11px 14px;
+    gap: 0.4rem;
+    font-size: 0.88rem;
+    min-width: 130px;
+    /* "Add to Cart" wrapped onto two lines beside the quantity stepper on a
+       360px phone; one line, with the padding trimmed so it fits. */
+    white-space: nowrap;
+  }
+
+  /* Narrow screens need the width more than the panel needs the inset. */
+  .pdp-buybox {
+    padding: var(--sp-4);
+  }
+
+  .pdp-notify-btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+.pdp-nut-item {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  align-items: center;
+  text-align: center;
+  transition: box-shadow var(--transition-base);
+}
+.pdp-nut-item:hover {
+  box-shadow: var(--shadow-sm);
+}
+.pdp-nut-label {
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.pdp-nut-val {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  margin-top: 3px;
+}
+
+/* ── Reviews Section ────────────────────────────────── */
+.pdp-reviews-section {
+  margin-top: var(--sp-10);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--sp-6);
+}
+.pdp-reviews-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--sp-5);
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.pdp-reviews-title {
+  font-size: var(--fs-lg);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--color-text);
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+/* Secondary button: the primary action on this page is Add to Cart. */
+.pdp-write-review-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 9px 18px;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  color: var(--color-primary-text);
+  border-radius: var(--radius-pill);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
+}
+.pdp-write-review-btn:hover {
+  background: var(--color-primary-tint);
+  border-color: var(--color-primary-light);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+.pdp-review-success {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(26, 122, 60, 0.08);
+  border: 1px solid rgba(26, 122, 60, 0.2);
+  color: var(--color-success);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  margin-bottom: var(--sp-5);
+}
+.pdp-reviews-login-hint {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  margin-bottom: var(--sp-5);
+}
+.pdp-reviews-login-link {
+  color: var(--color-primary-text);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* How to leave a review: one card at the top of the reviews, saying what
+   to do for whoever is looking (log in, tap a star, or who can review). */
+.pdp-review-prompt {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-5);
+  padding: var(--sp-5);
+  border: 1px solid var(--color-primary-light);
+  border-left: 5px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  background: var(--color-primary-tint);
+  box-shadow: var(--shadow-sm);
+}
+.pdp-review-prompt--info {
+  border-color: var(--color-border);
+  border-left-color: var(--color-secondary);
+  background: var(--color-cream);
+}
+.pdp-review-prompt__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--gradient-primary);
+  color: var(--color-white);
+  box-shadow: var(--shadow-sm);
+}
+.pdp-review-prompt--info .pdp-review-prompt__icon {
+  background: var(--color-secondary);
+}
+.pdp-review-prompt__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pdp-review-prompt__title {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--color-text);
+}
+.pdp-review-prompt .pdp-review-prompt__sub {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--color-ink-2);
+}
+/* Stars that start the review: hovering or focusing one lights it and the
+   ones before it. */
+.pdp-review-prompt__stars {
+  display: flex;
+  gap: 2px;
+  /* The first star's drawing lines up with the text (each 44px tap area
+     is wider than its star). */
+  margin: 8px 0 0 -8px;
+}
+.pdp-review-prompt__star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-line-strong);
+  cursor: pointer;
+  transition:
+    color var(--transition-fast),
+    transform var(--transition-fast);
+}
+.pdp-review-prompt__stars:hover .pdp-review-prompt__star,
+.pdp-review-prompt__stars:focus-within .pdp-review-prompt__star {
+  color: var(--color-primary);
+}
+.pdp-review-prompt__star:hover ~ .pdp-review-prompt__star,
+.pdp-review-prompt__star:focus-visible ~ .pdp-review-prompt__star {
+  color: var(--color-line-strong);
+}
+.pdp-review-prompt__star:hover,
+.pdp-review-prompt__star:focus-visible {
+  transform: scale(1.12);
+}
+.pdp-review-prompt__star:focus-visible {
+  outline: 2px solid var(--color-primary-dark);
+  outline-offset: 1px;
+}
+/* The card's action is the main thing to do here, so it is the filled
+   button (the plain .pdp-write-review-btn look is the quiet one). */
+.pdp-review-prompt .pdp-review-prompt__btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 48px;
+  padding: 0 24px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--gradient-primary);
+  color: var(--color-white);
+  font-size: 0.95rem;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    var(--shadow-sm);
+}
+.pdp-review-prompt .pdp-review-prompt__btn:hover {
+  filter: brightness(1.06);
+  background: var(--gradient-primary);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    var(--shadow-hover);
+  transform: translateY(-1px);
+}
+.pdp-review-prompt .pdp-review-prompt__btn:focus-visible {
+  outline: 2px solid var(--color-primary-dark);
+  outline-offset: 3px;
+}
+.pdp-review-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.pdp-review-form-actions .pdp-submit-btn {
+  align-self: center;
+}
+@media (max-width: 640px) {
+  .pdp-review-prompt {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    padding: var(--sp-4);
+  }
+  .pdp-review-prompt__text {
+    flex-basis: calc(100% - 64px);
+  }
+  .pdp-review-prompt .pdp-review-prompt__btn {
+    width: 100%;
+  }
+}
+
+/* Focused only by a ?review=1 link (tabindex -1, never a Tab stop), to
+   bring a screen reader to the reviews; no ring on a heading. */
+.pdp-reviews-title:focus {
+  outline: none;
+}
+
+/* Review form */
+.pdp-review-form {
+  background: var(--color-cream);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--sp-5);
+  margin-bottom: var(--sp-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  box-shadow: var(--shadow-sm);
+}
+.pdp-star-input {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.pdp-star-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #dfd4c6;
+  padding: 2px;
+  line-height: 1;
+  transition: color var(--transition-fast), transform var(--transition-fast);
+}
+.pdp-star-btn:hover {
+  transform: scale(1.08);
+}
+.pdp-star-btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+.pdp-star-btn--on {
+  color: var(--color-gold);
+}
+.pdp-star-label {
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+  margin-left: 6px;
+}
+.pdp-form-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--color-text-muted);
+}
+.pdp-form-input,
+.pdp-form-textarea {
+  padding: 11px 13px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: 0.9rem;
+  font-family: inherit;
+  /* The eyebrow label above is uppercase and letter-spaced - the field must not
+     inherit that, or typed text renders as spaced capitals. */
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
+  background: var(--color-white);
+  color: var(--color-text);
+  outline: none;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+.pdp-form-input:focus,
+.pdp-form-textarea:focus {
+  border-color: var(--color-primary);
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+.pdp-form-textarea {
+  resize: vertical;
+}
+.pdp-submit-error {
+  font-size: 0.82rem;
+  color: var(--color-danger);
+  margin: 0;
+}
+.pdp-submit-btn {
+  align-self: flex-start;
+  padding: 11px 26px;
+  background: var(--gradient-primary);
+  color: var(--color-white);
+  border: none;
+  border-radius: var(--radius-pill);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    var(--shadow-sm);
+  transition:
+    box-shadow var(--transition-base),
+    transform var(--transition-fast),
+    filter var(--transition-base);
+}
+.pdp-submit-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    var(--shadow-hover);
+  transform: translateY(-1px);
+}
+.pdp-submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Rating summary */
+.pdp-rating-summary {
+  display: flex;
+  gap: var(--sp-8);
+  align-items: center;
+  margin-bottom: var(--sp-6);
+  flex-wrap: wrap;
+  background: var(--color-cream);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--sp-5);
+  box-shadow: var(--shadow-sm);
+}
+.pdp-avg-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 90px;
+}
+.pdp-avg-num {
+  font-size: 2.8rem;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.pdp-avg-sub {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+.pdp-dist-block {
+  flex: 1;
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.pdp-rbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pdp-rbar-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  width: 28px;
+  justify-content: flex-end;
+}
+.pdp-rbar-track {
+  flex: 1;
+  height: 8px;
+  background: var(--color-border);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+.pdp-rbar-fill {
+  height: 100%;
+  background: var(--gradient-gold);
+  border-radius: var(--radius-pill);
+  transition: width 0.4s;
+}
+.pdp-rbar-count {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  width: 20px;
+}
+
+/* Review list */
+.pdp-review-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+.pdp-review-card {
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--sp-5);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transition-base), transform var(--transition-base);
+}
+.pdp-review-card:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-primary-light);
+  transform: translateY(-1px);
+}
+.pdp-review-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pdp-review-author-block {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pdp-review-avatar {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 50%;
+  background: var(--gradient-primary);
+  color: var(--color-white);
+  font-size: 1rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+}
+.pdp-review-author {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--color-text);
+  display: block;
+}
+.pdp-review-date {
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+}
+.pdp-review-stars {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--color-cream);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  padding: 3px 10px;
+}
+.pdp-review-rating-num {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.pdp-review-title {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--color-text);
+  margin: 0 0 6px;
+}
+.pdp-review-body {
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.pdp-reviews-loading,
+.pdp-no-reviews {
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+  background: var(--color-cream);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--sp-5);
+  text-align: center;
+  margin: var(--sp-4) 0;
+}
+
+/* Loading / not-found states */
+.pdp-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  gap: 16px;
+  color: var(--color-text-muted);
+}
+.pdp-spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid var(--color-border);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: pdp-spin 0.7s linear infinite;
+}
+@keyframes pdp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.pdp-not-found,
+.pdp-load-error {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--color-text-muted);
+}
+.pdp-load-error__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+/* Back is the second choice beside Retry, so it is drawn as an outline. */
+.pdp-back-btn.pdp-back-btn--ghost {
+  background: transparent;
+  color: var(--color-primary-text);
+  box-shadow: inset 0 0 0 1.5px var(--color-primary-light);
+}
+.pdp-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 12px;
+  padding: 10px 22px;
+  background: var(--gradient-primary);
+  color: var(--color-white);
+  border: none;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  transition:
+    filter var(--transition-base),
+    box-shadow var(--transition-base),
+    transform var(--transition-fast);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    var(--shadow-sm);
+}
+.pdp-back-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    var(--shadow-hover);
+}
+
+/* ── Notify Me / Price Drop Alert Boxes ─────────────────────────────── */
+.pdp-notify-box,
+.pdp-alert-box {
+  margin-top: var(--sp-4);
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-cream);
+}
+
+/* Both boxes are the same kind of "keep me posted" panel, so they now share
+   one warm surface instead of one warm and one mint-green. */
+.pdp-alert-box {
+  background: var(--gradient-warm);
+}
+
+.pdp-notify-title,
+.pdp-alert-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--color-text);
+  margin: 0 0 4px;
+}
+
+.pdp-notify-title .rdf-icon,
+.pdp-alert-title .rdf-icon {
+  color: var(--color-primary);
+  flex: 0 0 auto;
+}
+
+.pdp-notify-sub,
+.pdp-alert-sub {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  line-height: 1.55;
+  margin: 0 0 10px;
+}
+
+.pdp-notify-form {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pdp-notify-input {
+  flex: 1 1 170px;
+  min-width: 0;
+  padding: 9px 13px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-size: 0.88rem;
+  font-family: inherit;
+  outline: none;
+  background: var(--color-white);
+  color: var(--color-text);
+  transition: border-color var(--transition-fast);
+}
+
+.pdp-notify-input:focus {
+  border-color: var(--color-primary);
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+.pdp-notify-btn {
+  padding: 9px 20px;
+  background: var(--gradient-primary);
+  color: var(--color-white);
+  border: none;
+  border-radius: var(--radius-pill);
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    var(--shadow-sm);
+  transition:
+    filter var(--transition-base),
+    box-shadow var(--transition-base),
+    transform var(--transition-fast),
+    opacity var(--transition-base);
+  white-space: nowrap;
+}
+
+.pdp-notify-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    var(--shadow-hover);
+}
+
+.pdp-notify-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* The price-drop alert is the optional, secondary ask of the two - it used to
+   be an unrelated green. Secondary button treatment instead. */
+.pdp-notify-btn--alert {
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  color: var(--color-primary-text);
+  box-shadow: none;
+}
+
+.pdp-notify-btn--alert:hover:not(:disabled) {
+  filter: none;
+  background: var(--color-primary-tint);
+  border-color: var(--color-primary-light);
+  box-shadow: var(--shadow-sm);
+}
+
+.pdp-notify-success {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.86rem;
+  color: var(--color-success);
+  font-weight: 700;
+  margin: 0;
+}
+
+.pdp-notify-error {
+  font-size: 0.8rem;
+  color: var(--color-danger);
+  font-weight: 600;
+  margin: 6px 0 0;
+}
+
+/* ── Your own review: edit / delete ────────────────────────────────────────── */
+/* Was a navy chip - navy belongs to the admin panel, so this reads warm. */
+.pdp-review-you {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-tint);
+  color: var(--color-primary-text);
+  border: 1px solid var(--color-primary-light);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.pdp-review-status {
+  margin: 0.4rem 0 0.6rem;
+  padding: 0.45rem 0.7rem;
+  border-radius: 6px;
+  background: #fff8e6;
+  border: 1px solid #f0dca8;
+  color: #8a6416;
+  font-size: 0.8rem;
+}
+
+.pdp-review-own-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.pdp-review-btn-edit,
+.pdp-review-btn-delete,
+.pdp-review-btn-cancel,
+.pdp-review-btn-delete-confirm {
+  padding: 0.4rem 1rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    opacity var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.pdp-review-btn-edit {
+  background: var(--color-white);
+  color: var(--color-primary-text);
+  border: 1px solid var(--color-border);
+}
+
+.pdp-review-btn-edit:hover {
+  background: var(--color-primary-tint);
+  border-color: var(--color-primary-light);
+  box-shadow: var(--shadow-sm);
+}
+
+.pdp-review-btn-delete {
+  background: var(--color-white);
+  color: var(--color-danger);
+  border: 1px solid var(--color-border);
+}
+
+.pdp-review-btn-delete:hover {
+  background: rgba(192, 57, 43, 0.07);
+  border-color: rgba(192, 57, 43, 0.35);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Was a blue-grey - the page's own warm neutrals instead. */
+.pdp-review-btn-cancel {
+  background: var(--color-white);
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+}
+
+.pdp-review-btn-cancel:hover:not(:disabled) {
+  background: var(--color-cream);
+  color: var(--color-text);
+}
+
+.pdp-review-btn-delete-confirm {
+  background: var(--color-danger);
+  color: var(--color-white);
+  border: 1px solid var(--color-danger);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.pdp-review-btn-delete-confirm:hover:not(:disabled) {
+  background: #a32e22;
+  border-color: #a32e22;
+}
+
+.pdp-review-btn-edit:disabled,
+.pdp-review-btn-delete:disabled,
+.pdp-review-btn-cancel:disabled,
+.pdp-review-btn-delete-confirm:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.pdp-review-edit-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.pdp-review-editing-hint {
+  margin: 0.5rem 0;
+  font-size: 0.8rem;
+  color: #8a6416;
+  background: #fff8e6;
+  border: 1px solid #f0dca8;
+  border-radius: 6px;
+  padding: 0.45rem 0.7rem;
+}
+
+.pdp-review-notice-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  padding: 4px;
+  /* The banner is a flex row now, so the dismiss control sits at its end. */
+  margin-left: auto;
+  opacity: 0.7;
+  transition: opacity var(--transition-fast);
+}
+
+.pdp-review-notice-close:hover {
+  opacity: 1;
+}
+
+/* ── Confirm modal ─────────────────────────────────────────────────────────── */
+.pdp-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(26, 12, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+}
+
+.pdp-modal {
+  background: var(--color-white);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: var(--shadow-lg);
+}
+
+.pdp-modal-title {
+  margin: 0 0 0.6rem;
+  font-size: 1.15rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.pdp-modal-text {
+  margin: 0 0 1rem;
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+.pdp-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+/* ── Sticky Add to Cart (phones) ──────────────────────────────────────────── */
+.pdp-sticky-bar {
+  display: none;
+}
+@media (max-width: 768px) {
+  .pdp-sticky-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: var(--z-sticky-cta);
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.6rem 0.85rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
+    background: rgba(255, 255, 255, 0.96);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    backdrop-filter: saturate(180%) blur(14px);
+    border-top: 1px solid var(--color-border);
+    box-shadow: 0 -8px 24px rgba(40, 25, 10, 0.12);
+    animation: pdpStickyIn 380ms var(--ease-out) both;
+  }
+  /* Room at the page foot so the bar never covers the last of the content,
+     and the floating corner buttons lifted clear of it. */
+  body.pdp-sticky-bar-visible .footer {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  }
+  body.pdp-sticky-bar-visible .wa-float {
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+  body.pdp-sticky-bar-visible .stt-btn {
+    bottom: calc(144px + env(safe-area-inset-bottom, 0px));
+  }
+}
+@keyframes pdpStickyIn {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+.pdp-sticky-bar__img {
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  border: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+.pdp-sticky-bar__info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.pdp-sticky-bar__name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pdp-sticky-bar__meta {
+  font-size: 0.76rem;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+.pdp-sticky-bar__meta strong {
+  color: var(--color-text);
+  font-size: 0.9rem;
+}
+.pdp-sticky-bar__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 46px;
+  padding: 0 1.1rem;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--gradient-primary);
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    var(--shadow-sm);
+  transition:
+    transform var(--transition-fast),
+    background var(--transition-base);
+}
+.pdp-sticky-bar__btn:active {
+  transform: scale(0.97);
+}
+.pdp-sticky-bar__btn--added {
+  background: linear-gradient(135deg, #22954a, var(--color-success));
+}
+
+/* ── Product tags ───────────────────────────────────── */
+.pdp-tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 var(--sp-5);
+}
+/* Purple has no place on the storefront - tags are quiet warm metadata, the
+   same chip the catalogue cards use. */
+.pdp-tag-chip {
+  display: inline-block;
+  background: var(--color-cream);
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 3px 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  font-family: inherit;
+}
+.pdp-tag-chip--link {
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+.pdp-tag-chip--link:hover,
+.pdp-tag-chip--link:focus-visible {
+  background: var(--color-primary-tint);
+  color: var(--color-primary-text);
+  border-color: var(--color-primary-light);
+}
+
+/* Touch screens and narrow windows: every control at least 44px tall. */
+@media (max-width: 768px), (pointer: coarse) {
+  .pdp-page :is(.pdp-breadcrumb-link, .pdp-cart-btn, .pdp-notify-input, .pdp-notify-btn, .pdp-write-review-btn, .pdp-submit-btn, .pdp-form-input, .pdp-review-btn-edit, .pdp-review-btn-delete, .pdp-review-btn-cancel, .pdp-review-btn-delete-confirm) {
+    min-height: 44px;
+  }
+  .pdp-star-btn,
+  .pdp-review-notice-close {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  /* Under 16px, iOS Safari zooms the whole page in when the field is tapped. */
+  .pdp-notify-input {
+    font-size: 16px;
+  }
+}
+
+/* ── Review filters, photos and "helpful" votes ─────────────────────────── */
+.pdp-rbar--btn {
+  width: 100%;
+  padding: 2px 4px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.pdp-rbar--btn:hover:not(:disabled),
+.pdp-rbar--btn:focus-visible {
+  background: var(--color-primary-tint);
+}
+.pdp-rbar--btn:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.pdp-rbar--active {
+  background: var(--color-primary-tint);
+  box-shadow: inset 0 0 0 1.5px var(--color-primary-light);
+}
+.pdp-review-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+.pdp-review-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.pdp-review-chip {
+  min-height: 34px;
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-white);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pdp-review-chip:hover {
+  border-color: var(--color-primary-light);
+}
+/* The darker brown: white on --color-primary read about 3:1, under the 4.5:1
+   small text needs (axe, 19 Nov 2026, RU-10). */
+.pdp-review-chip--on {
+  background: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+  color: var(--color-white);
+}
+.pdp-review-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+.pdp-review-sort select {
+  min-height: 34px;
+  padding: 0.25rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  background: var(--color-white);
+  font: inherit;
+  color: var(--color-text);
+}
+.pdp-review-count-note {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+.pdp-link-btn {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: var(--color-primary-text);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.pdp-optional {
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+.pdp-review-photos {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.pdp-review-photo {
+  display: block;
+  width: 76px;
+  height: 76px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--color-cream);
+  cursor: zoom-in;
+}
+.pdp-review-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.pdp-review-photo:hover,
+.pdp-review-photo:focus-visible {
+  border-color: var(--color-primary);
+}
+.pdp-review-helpful {
+  margin-top: 0.6rem;
+}
+.pdp-helpful-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 32px;
+  padding: 0.25rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-white);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pdp-helpful-btn:hover:not(:disabled) {
+  border-color: var(--color-primary-light);
+  background: var(--color-primary-tint);
+}
+.pdp-helpful-btn--on {
+  border-color: var(--color-primary);
+  background: var(--color-primary-tint);
+  color: var(--color-primary-text);
+}
+.pdp-helpful-count {
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+.pdp-photo-field {
+  margin: 0.25rem 0 1rem;
+}
+/* How the review's author is named, said before it is posted (RU-02). */
+.pdp-review-name-note {
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--color-text);
+}
+.pdp-photo-field .pdp-optional {
+  text-transform: none;
+  letter-spacing: 0;
+}
+.pdp-photo-field .rpp-grid {
+  grid-template-columns: repeat(auto-fill, minmax(96px, 120px));
+}
+
+/* ── Magnifier ──
+   With a mouse, the photo enlarges around the pointer while it rests on it,
+   so the grain of a nut or the lettering on a pack can be checked without
+   leaving the page. The enlargement comes from the 1600px photo shown at a
+   third of that size, so it stays sharp. Touch screens keep the tap-to-open
+   viewer, and nothing moves for anyone who asked for reduced motion. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .pdp-main-image {
+    transform-origin: var(--zx, 50%) var(--zy, 50%);
+    transition: transform 220ms var(--ease-out);
+    will-change: transform;
+  }
+
+  .pdp-image-open[data-zoom='on'] .pdp-main-image {
+    transform: scale(1.9);
+  }
+
+  .pdp-image-expand {
+    transition: opacity 160ms ease;
+  }
+
+  .pdp-image-open[data-zoom='on'] .pdp-image-expand {
+    opacity: 0;
+  }
+}
+
+/* Automatic offers on this product (OfferBits). */
+.pdp-offers {
+  margin: 0.25rem 0 0.75rem;
+}
+
+.pdp-offers .ofr-pack__chip {
+  font-size: var(--fs-sm);
+  padding: 0.3rem 0.75rem;
+}
+
+/* The brand's name opens its page in the shop (3 Dec 2026). */
+.pdp-brand__link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.pdp-brand__link:hover,
+.pdp-brand__link:focus-visible {
+  color: var(--color-navy, #1a3a5c);
+}

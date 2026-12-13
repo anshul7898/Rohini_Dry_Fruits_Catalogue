@@ -1,0 +1,69 @@
+.wa-float {
+  position: fixed;
+  /* max() keeps the 28px on every ordinary browser (where the inset is 0)
+     and only grows when there genuinely is a home indicator to clear, which
+     is the case on an iPhone once the site is installed to the home screen. */
+  bottom: max(28px, env(safe-area-inset-bottom, 0px));
+  right: max(28px, env(safe-area-inset-right, 0px));
+  z-index: 10000;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #25d366;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 16px rgba(37, 211, 102, 0.45);
+  transition:
+    background var(--transition-base),
+    transform var(--transition-base),
+    box-shadow var(--transition-base);
+  text-decoration: none;
+  animation: waFloatIn var(--transition-base);
+}
+
+@keyframes waFloatIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.wa-float:hover {
+  background: #1ebe5d;
+  transform: scale(1.1) translateY(-2px);
+  box-shadow: 0 8px 26px rgba(37, 211, 102, 0.55);
+}
+
+.wa-icon {
+  width: 30px;
+  height: 30px;
+}
+
+/* Phones, on Cart and Checkout: the full-width Proceed to Checkout and Pay
+   buttons run under where the disc floats, so it would cover the one button
+   that matters there. The footer still offers WhatsApp and a call. */
+@media (max-width: 768px) {
+  .app--buying .wa-float {
+    display: none;
+  }
+}
+
+/* Responsive – slightly smaller on mobile */
+@media (max-width: 480px) {
+  .wa-float {
+    width: 48px;
+    height: 48px;
+    bottom: max(20px, env(safe-area-inset-bottom, 0px));
+    right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wa-icon {
+    width: 26px;
+    height: 26px;
+  }
+}

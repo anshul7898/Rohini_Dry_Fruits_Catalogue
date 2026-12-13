@@ -1,0 +1,353 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   Storefront harmonisation layer
+   ══════════════════════════════════════════════════════════════════════════
+
+   WHY THIS FILE EXISTS
+
+   The shop is ~23,000 lines of CSS across 50 stylesheets, one per page or
+   widget, written over months. Each page states its own page head, back
+   link and empty state, so the same role was drawn several ways:
+
+     - 9 back links in 4 looks: white, cream or grey fill, 14 to 17px text,
+       36 to 42px tall;
+     - 8 page titles across three sizes (--fs-lg, --fs-xl, --fs-2xl), two
+       of them centred and the rest left-aligned, one with a gold hairline;
+     - 6 empty states with 64, 70, 74 and 78px icon discs, flat on three
+       pages and ringed on one, with and without a card behind them.
+
+   None of it is a bug on any one page. It shows up as the shop feeling
+   slightly unlike itself from page to page.
+
+   APPROACH
+
+   As in AdminTheme.css, each shared role is stated once here and wins, and
+   the page sheets keep the layout they own. Every selector is scoped under
+   `.app:not(.app--admin)`, the shell every shop page renders in. That is
+   load-bearing: the pages are lazy-loaded, so their stylesheets arrive after
+   this one in the bundle; the two extra classes raise the specificity to
+   (0,3,x) against their (0,1,x) to (0,2,x), so these rules win no matter
+   when a page's chunk loads, and nothing here can reach the admin panel.
+
+   Only appearance is normalised: fills, edges, sizes and spacing between
+   the parts of one role. Grids, widths and page structure stay put.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Back links — the pill at the top of every inner page
+   ───────────────────────────────────────────────────────────────────────── */
+
+.app:not(.app--admin) :is(.cart-header .back-btn, .co-back-btn, .wl-back-btn, .mo-back-btn, .otp-back-btn, .addr-back-btn, .ctc-back-btn, .legal-back-btn, .abt-back-btn) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: var(--control-h-sm);
+  padding: 0 1.05rem;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  /* 4.75:1 on white; the base amber and the cream fill it used to sit on
+     together fell short of AA, which is why two pages had switched to
+     plain dark text. */
+  color: var(--color-primary-text);
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.app:not(.app--admin) :is(.cart-header .back-btn, .co-back-btn, .wl-back-btn, .mo-back-btn, .otp-back-btn, .addr-back-btn, .ctc-back-btn, .legal-back-btn, .abt-back-btn):hover {
+  background: var(--color-primary-tint);
+  border-color: var(--color-primary-light);
+  color: var(--color-primary-text);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.app:not(.app--admin) :is(.cart-header .back-btn, .co-back-btn, .wl-back-btn, .mo-back-btn, .otp-back-btn, .addr-back-btn, .ctc-back-btn, .legal-back-btn, .abt-back-btn):active {
+  transform: translateY(0);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Page titles on the account and buying pages
+   Cart, Wishlist, My Orders, Saved Addresses and Track Order are tools, so
+   their titles sit left, at one size, over the short gold hairline the site
+   already uses under its section headings. About, Contact and the policy
+   pages are reading pages and keep their centred, editorial heads.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.app:not(.app--admin) :is(.cart-title, .wl-title, .mo-title, .ab-title, .otp-title) {
+  position: relative;
+  margin: 0;
+  padding-bottom: 0.6rem;
+  font-family: var(--font-heading);
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+.app:not(.app--admin) :is(.cart-title, .wl-title, .mo-title, .ab-title, .otp-title)::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 52px;
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--gradient-gold);
+  transform: none;
+}
+
+/* Track Order draws a 52px truck disc before its words; the hairline goes
+   under the words, not the disc. */
+.app:not(.app--admin) .otp-title::after {
+  left: calc(52px + 0.8rem);
+}
+
+/* Cart: one row, the back link on the left, the title centred beside it and
+   the item count on the right (the two outer columns are equal, so the title
+   is centred on the page, not just between the other two). On a phone there
+   is no room for all three: the back link and count share the first line and
+   the centred title sits under them. */
+.app:not(.app--admin) .cart-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--sp-4);
+  row-gap: var(--sp-4);
+  margin-bottom: var(--sp-6);
+}
+
+.app:not(.app--admin) .cart-header > .back-btn {
+  grid-column: 1;
+  justify-self: start;
+}
+
+.app:not(.app--admin) .cart-header > .cart-title {
+  grid-column: 2;
+  text-align: center;
+}
+
+.app:not(.app--admin) .cart-header > .cart-title::after {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.app:not(.app--admin) .cart-header > .cart-count-chip {
+  grid-column: 3;
+  justify-self: end;
+}
+
+@media (max-width: 640px) {
+  .app:not(.app--admin) .cart-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .app:not(.app--admin) .cart-header > .cart-title {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .app:not(.app--admin) .cart-header > .cart-count-chip {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+/* Wishlist: like the cart, one row with the back link on the left and the
+   title centred on the page beside it (the two outer columns are equal). */
+.app:not(.app--admin) .wl-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--sp-4);
+  margin-bottom: var(--sp-6);
+}
+
+.app:not(.app--admin) .wl-header > .wl-back-btn {
+  grid-column: 1;
+  justify-self: start;
+}
+
+.app:not(.app--admin) .wl-header > .wl-title {
+  grid-column: 2;
+  text-align: center;
+}
+
+.app:not(.app--admin) .wl-header > .wl-title::after {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* Phone: the back link keeps its own width and the title is centred in the
+   space that is left; the title steps down a size so it stays on one line. */
+@media (max-width: 560px) {
+  .app:not(.app--admin) .wl-header {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--sp-3);
+  }
+
+  .app:not(.app--admin) .wl-header > .wl-back-btn {
+    flex-shrink: 0;
+  }
+
+  .app:not(.app--admin) .wl-header > .wl-title {
+    grid-column: 2;
+    font-size: var(--fs-lg);
+  }
+
+  .app:not(.app--admin) .wl-header > .wl-title .wl-count {
+    font-size: inherit;
+  }
+}
+
+/* Too narrow even for that: back link above, title centred under it. */
+@media (max-width: 360px) {
+  .app:not(.app--admin) .wl-header {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--sp-4);
+  }
+
+  .app:not(.app--admin) .wl-header > .wl-title {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}
+
+.app:not(.app--admin) .mo-title-row {
+  align-items: center;
+}
+
+/* My Orders: the two buttons beside the amount were two widths. */
+.app:not(.app--admin) .mo-card-right :is(.mo-buy-again-btn, .mo-expand-btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 9rem;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Empty states — "nothing here yet" on the cart, checkout, wishlist, orders,
+   addresses and the shop grid. One card, one ringed disc, one title size,
+   one body measure, the action a clear step below.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.app:not(.app--admin) :is(.empty-cart, .wl-empty:not(.wl-error), .ab-empty, .mo-empty, .pg-no-results:not(.pg-load-error), .co-empty-wrap:not(.co-failed, .co-confirming)) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: var(--sp-10) var(--sp-6);
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+
+.app:not(.app--admin) .co-empty-wrap:not(.co-failed, .co-confirming) {
+  width: 100%;
+  max-width: 560px;
+  margin: var(--sp-8) auto 0;
+}
+
+.app:not(.app--admin) :is(.empty-cart-icon, .wl-empty-icon, .ab-empty-icon, .mo-empty-icon, .co-empty-icon, .pg-no-results-icon) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 88px;
+  height: 88px;
+  margin: 0 0 var(--sp-5);
+  border-radius: 50%;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  /* The cream ring is what makes the disc read as a mark rather than a
+     flat tinted circle; it sits outside the box, so nothing shifts. */
+  box-shadow:
+    0 0 0 7px var(--color-primary-tint),
+    var(--shadow-sm);
+  color: var(--color-primary);
+}
+
+.app:not(.app--admin) :is(.empty-cart-title, .co-empty-title, .wl-empty h3, .mo-empty h3) {
+  margin: 0 0 var(--sp-2);
+  font-family: var(--font-heading);
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+.app:not(.app--admin) :is(.empty-cart-subtitle, .co-empty-sub, .wl-empty p, .mo-empty p, .ab-empty p, .pg-no-results p) {
+  margin: 0;
+  max-width: 44ch;
+  font-size: var(--fs-base);
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+.app:not(.app--admin) :is(.empty-cart, .wl-empty, .ab-empty, .mo-empty, .pg-no-results, .co-empty-wrap) p + p {
+  margin-top: var(--sp-2);
+}
+
+/* Saved Addresses has no heading in its empty state, only the one line, so
+   that line takes the title's place rather than reading as a footnote. */
+.app:not(.app--admin) .ab-empty > p:first-of-type {
+  max-width: 30ch;
+  font-family: var(--font-heading);
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+.app:not(.app--admin) :is(.empty-cart, .wl-empty, .ab-empty, .mo-empty, .pg-no-results) > :is(button, a),
+.app:not(.app--admin) .co-empty-actions {
+  margin-top: var(--sp-5);
+}
+
+@media (max-width: 600px) {
+  .app:not(.app--admin) :is(.empty-cart, .wl-empty:not(.wl-error), .ab-empty, .mo-empty, .pg-no-results:not(.pg-load-error), .co-empty-wrap:not(.co-failed, .co-confirming)) {
+    padding: var(--sp-8) var(--sp-5);
+  }
+
+  .app:not(.app--admin) :is(.empty-cart-icon, .wl-empty-icon, .ab-empty-icon, .mo-empty-icon, .co-empty-icon, .pg-no-results-icon) {
+    width: 76px;
+    height: 76px;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Arriving on a page — the new page eases in over a third of a second
+   instead of snapping into place. Opacity and a 10px rise only, with the
+   fill mode backwards so no transform remains once it has run (a lasting
+   transform would re-anchor the product page's fixed bar). The admin panel
+   has its own entrance; this is the shop's. Off for reduced motion, which is
+   also how the test harness runs, so layout checks see the page at rest.
+   ───────────────────────────────────────────────────────────────────────── */
+
+@keyframes shopPageIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .app:not(.app--admin) main > :not(.route-loader) {
+    animation: shopPageIn 0.38s var(--ease-out) backwards;
+  }
+}

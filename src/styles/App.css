@@ -1,0 +1,993 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-body);
+  background: #faf6f0;
+  color: #222;
+  min-height: 100vh;
+  /* 100vh on a phone is the viewport with the browser toolbar hidden;
+     dvh tracks what is actually visible. */
+  min-height: 100dvh;
+  /* A systemic backstop, not a substitute for fixing an overflowing element -
+     nothing site-wide previously stopped a too-wide child from dragging the
+     whole page into horizontal scroll at a 320px viewport or 200% zoom. */
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+}
+
+/* A single soft warm wash plus a very faint dot grid. The previous wallpaper
+   drew visible leaf outlines at 300px tiles, which competed with product
+   photography for attention on every page. */
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  /* 100vh on a phone is the viewport with the browser toolbar hidden;
+     dvh tracks what is actually visible. */
+  min-height: 100dvh;
+  background-color: var(--color-cream);
+  background-image:
+    var(--page-texture),
+    linear-gradient(180deg, #fffdf9 0%, var(--color-cream) 420px);
+  background-size:
+    var(--page-texture-size),
+    100% 100%;
+  background-repeat: repeat, no-repeat;
+  background-attachment: scroll;
+}
+
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The footer's usual 2rem gap gives storefront pages breathing room, but in the
+   admin panel it leaves a strip of page background between the sidebar and the
+   footer, so the sidebar reads as floating. Butt them together here only. */
+.app--admin .footer {
+  margin-top: 0;
+}
+
+/* The scrolling offers strip is for shoppers. Above the admin panel it was a
+   moving band of marketing over every staff screen. */
+.app--admin .announcement-bar {
+  display: none;
+}
+
+/* Where the admin menu is a drawer (AdminPanel.css, 900px), its own button
+   opens it. The storefront's menu button beside it made two identical
+   buttons a row apart that open different menus. The logo still goes to the
+   shop. */
+@media (max-width: 900px) {
+  .app--admin .header-burger {
+    display: none;
+  }
+}
+
+/* ── Route loader ──
+   Shown while a lazily loaded page's code arrives. */
+.route-loader {
+  flex: 1;
+  /* A full screen, so the footer stays below the fold while a page's code
+     loads. At half a screen the footer sat in view and then jumped down when
+     the page arrived (the admin panel's layout shift score was 0.38). */
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.route-loader__ring {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 3px solid var(--color-primary-tint);
+  border-top-color: var(--color-primary);
+  border-right-color: var(--color-gold);
+  animation: routeSpin 0.8s linear infinite;
+}
+
+@keyframes routeSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Announcement Bar (scrolling marquee) ──
+   Espresso rather than the brand amber: the bar is passive information, and
+   painting it in the action colour meant the loudest band on the page was the
+   one thing nobody can click. */
+.announcement-bar {
+  background: linear-gradient(90deg, #1f1206 0%, var(--color-espresso) 50%, #1f1206 100%);
+  color: #f0e0c6;
+  overflow: hidden;
+  padding: 0.45rem 0;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  border-bottom: 1px solid rgba(216, 169, 74, 0.28);
+}
+
+.announcement-bar-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 28s linear infinite;
+}
+
+.announcement-bar-text {
+  display: flex;
+  align-items: center;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Bullet separators drawn in CSS rather than typed into the copy, so the list
+   of claims can change without anyone hand-managing pipes and spacing. */
+.announcement-bar-item {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 1.15rem;
+}
+
+.announcement-bar-item::after {
+  content: '';
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-gold);
+  opacity: 0.85;
+  margin-left: 1.15rem;
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .announcement-bar-track {
+    animation: none;
+  }
+}
+
+/* ── Hero Section ── */
+.hero {
+  position: relative;
+  color: #fff;
+  /* Behind every slide. A banner with no picture (the picture is optional), a
+     picture that failed to load, and the moment before a slow one arrives all
+     showed the page's cream through the slides, with white words on it
+     (about 2.6:1). The brand's dark brown keeps the words readable whatever
+     the photo does (BF-01). */
+  background-color: var(--color-espresso);
+  text-align: center;
+  /* Kept short enough that the search band below it is on screen on a laptop. */
+  padding: clamp(2.75rem, 5vw, 4rem) 2rem clamp(8.5rem, 10vw, 9.5rem);
+  overflow: hidden;
+  min-height: clamp(420px, 58vh, 560px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* A laptop screen is short: trim the top of the hero so the search box
+   under it is still fully on screen. */
+@media (min-width: 761px) and (max-height: 800px) {
+  .hero {
+    padding-top: 2rem;
+    padding-bottom: 8rem;
+  }
+
+  /* And the gaps between the lines: with the real Inter and Playfair
+     (taller than the fallback fonts) the search box ended 28px below a
+     1280x720 screen. The space under the buttons, which holds the slide
+     dots, is left as it is. */
+  .hero .hero-content h2 {
+    margin-bottom: 0.75rem;
+  }
+
+  .hero .hero-content p {
+    margin-bottom: 1.25rem;
+  }
+
+  .hero .hero-proof {
+    margin-top: 1rem;
+  }
+}
+
+/* Individual background image slides — fade via opacity */
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transition: opacity 1.2s ease-in-out;
+  z-index: 0;
+}
+
+/* The visible slide is shown as it is: no zoom, which would resample the
+   photo every frame and soften it. */
+.hero-slide--active {
+  opacity: 1;
+}
+
+/* The shop's own slides: the full photo, or on a phone (where the hero is
+   taller than wide) a copy of just its visible middle. Only the one used is
+   downloaded. Admin banners set their photo inline instead. */
+.hero-slide--photo {
+  background-image: var(--hero-img);
+}
+@media (max-width: 600px) {
+  .hero-slide--photo {
+    background-image: var(--hero-img-phone, var(--hero-img));
+  }
+}
+
+/* Dark gradient overlay so text stays readable on any image.
+   Two layers: a vertical scrim that is heaviest exactly where the headline and
+   buttons sit, over a lighter diagonal brand wash. The previous single
+   diagonal had to run at 0.7-0.8 alpha edge to edge to keep text legible,
+   which flattened the product photography behind it into a brown haze. */
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(24, 11, 0, 0.4) 0%,
+      rgba(24, 11, 0, 0.14) 42%,
+      rgba(24, 11, 0, 0.46) 100%
+    ),
+    radial-gradient(
+      120% 90% at 50% 45%,
+      rgba(24, 11, 0, 0.04) 0%,
+      rgba(24, 11, 0, 0.24) 100%
+    );
+  z-index: 1;
+  pointer-events: none;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 3;
+  max-width: 680px;
+  margin: 0 auto;
+  animation: fadeInUp 0.8s ease-out;
+}
+
+/* A soft shade behind the text block only. The headline and the line under
+   it sit over the busiest part of every photo (the jar and its label), and
+   the scrim above stays light so the photo keeps its colour at the edges. */
+.hero-content::before {
+  content: '';
+  position: absolute;
+  inset: -14% -16%;
+  z-index: -1;
+  background: radial-gradient(
+    closest-side,
+    rgba(24, 11, 0, 0.46),
+    rgba(24, 11, 0, 0.24) 62%,
+    rgba(24, 11, 0, 0)
+  );
+  pointer-events: none;
+}
+
+/* Slide indicator dots, just above the trust strip that ends the hero */
+.hero-dots {
+  position: absolute;
+  bottom: 5.6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  /* 0.9rem: a 10px dot needs 14px beside it so a 24px circle on each stays
+     clear of its neighbour (WCAG 2.2 target size, 2.5.8) (BF-08). */
+  gap: 0.9rem;
+  z-index: 4;
+}
+
+.hero-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  transition:
+    background 0.25s,
+    border-color 0.25s,
+    transform 0.25s;
+}
+
+.hero-dot--active {
+  background: var(--color-gold);
+  border-color: var(--color-gold);
+  transform: scale(1.35);
+}
+
+/* Desktop: the active dot stretches into a pill that fills over the slide's
+   time on screen, so the carousel shows when it will move next. */
+@media (min-width: 601px) {
+  .hero-dot {
+    position: relative;
+    overflow: hidden;
+    transition:
+      width 420ms var(--ease-out),
+      background 0.25s,
+      border-color 0.25s;
+  }
+
+  .hero-dot--active {
+    width: 34px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.28);
+    border-color: rgba(255, 255, 255, 0.6);
+    transform: none;
+  }
+
+  .hero-dot--active::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--color-gold);
+    transform-origin: left center;
+    animation: heroDotFill var(--hero-interval, 5s) linear both;
+  }
+}
+
+/* While the slideshow is held (pointer over it, keyboard focus in it, or
+   Pause pressed) the active dot shows a full bar instead of filling: its
+   fill restarts together with the next turn when it is let go. */
+.hero--held .hero-dot--active::after {
+  animation: none;
+  transform: scaleX(1);
+}
+
+/* Pause / Play: a small disc just right of the dots, always drawn (the arrows
+   are not on a phone or on hover-less screens) so keyboard and touch visitors
+   can stop the turning too. */
+.hero-pause {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  margin-left: 0.7rem;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: rgba(24, 11, 0, 0.5);
+  color: #fff;
+  cursor: pointer;
+  transition:
+    background var(--transition-base),
+    border-color var(--transition-base);
+}
+
+.hero-pause:hover {
+  background: rgba(255, 255, 255, 0.28);
+  border-color: #fff;
+}
+
+@keyframes heroDotFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Only the label changes between the built-in slides; it swaps in with its
+   own small rise instead of the whole block re-animating. */
+.hero-eyebrow--swap {
+  animation: heroEyebrowSwap 620ms var(--ease-out) both;
+}
+
+@keyframes heroEyebrowSwap {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    letter-spacing: 0.32em;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    letter-spacing: 0.2em;
+  }
+}
+
+/* Previous / next: frosted discs at the hero's edges, shown on hover or
+   keyboard focus. Phones swipe instead. */
+.hero-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-50%);
+  transition:
+    opacity var(--transition-base),
+    background var(--transition-base),
+    border-color var(--transition-base),
+    transform var(--transition-base);
+}
+
+.hero-arrow--prev {
+  left: clamp(1rem, 3vw, 2.5rem);
+}
+
+.hero-arrow--next {
+  right: clamp(1rem, 3vw, 2.5rem);
+}
+
+.hero:hover .hero-arrow,
+.hero-arrow:focus-visible {
+  opacity: 1;
+}
+
+.hero-arrow:hover {
+  background: rgba(255, 255, 255, 0.26);
+  border-color: #fff;
+}
+
+.hero-arrow--prev:hover {
+  transform: translate(-3px, -50%);
+}
+
+.hero-arrow--next:hover {
+  transform: translate(3px, -50%);
+}
+
+@media (hover: none), (max-width: 760px) {
+  .hero-arrow {
+    display: none;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(216, 169, 74, 0.55);
+  color: #f6e2bd;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 0.42rem 1.35rem;
+  border-radius: var(--radius-pill);
+  margin-bottom: 1.35rem;
+  transition: opacity 0.6s ease;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.25);
+}
+
+/* Small gold pip either side of the eyebrow label. */
+.hero-eyebrow::before,
+.hero-eyebrow::after {
+  content: '';
+  width: 14px;
+  height: 1px;
+  background: var(--color-gold);
+  opacity: 0.9;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.05);
+  }
+}
+
+.hero h2 {
+  /* Fluid rather than a fixed 2.8rem with a single 2rem mobile override, so
+     the headline scales continuously instead of snapping at one breakpoint. */
+  font-size: clamp(2.1rem, 5.6vw, 3.9rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: #fff;
+  margin-bottom: 1.15rem;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.25);
+  animation: slideDown 0.8s ease-out 0.1s both;
+  /* Balances the line lengths of a wrapped headline instead of leaving a
+     single orphaned word on the last line. */
+  text-wrap: balance;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero p {
+  font-size: 1.1rem;
+  color: #fff;
+  /* The photo is left clear, so the line carries its own shadow. */
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75), 0 2px 16px rgba(0, 0, 0, 0.55);
+  margin-bottom: 2rem;
+  line-height: 1.6;
+  animation: slideDown 0.8s ease-out 0.2s both;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  animation: slideDown 0.8s ease-out 0.3s both;
+}
+
+.hero-btn {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  background: #fff;
+  color: #7b3f00;
+  text-decoration: none;
+  padding: 0.95rem 2.5rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  transition:
+    transform var(--transition-base),
+    box-shadow var(--transition-base);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Gloss sweep on hover. Transform-only, so it costs nothing to animate. */
+.hero-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 45%;
+  background: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 224, 170, 0.75) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-18deg);
+  transition: left 0.55s ease;
+  pointer-events: none;
+}
+
+.hero-btn:hover::after {
+  left: 130%;
+}
+
+.hero-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-hover);
+}
+
+.hero-btn-outline {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  text-decoration: none;
+  padding: 0.95rem 2.5rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.95rem;
+  font-family: inherit;
+  font-weight: 700;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  transition:
+    background var(--transition-base),
+    border-color var(--transition-base),
+    transform var(--transition-base);
+}
+
+.hero-btn-outline:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: #fff;
+  transform: translateY(-3px);
+}
+
+/* Google rating + heritage line under the buttons. */
+.hero-proof {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem 0.65rem;
+  margin-top: 1.6rem;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.86rem;
+  font-weight: 500;
+  text-decoration: none;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75), 0 2px 14px rgba(0, 0, 0, 0.55);
+  animation: slideDown 0.8s ease-out 0.4s both;
+  transition: color var(--transition-fast);
+}
+
+.hero-proof:hover {
+  color: #fff;
+}
+
+.hero-proof strong {
+  color: #fff;
+  font-weight: 800;
+}
+
+.hero-proof__stars {
+  display: inline-flex;
+  gap: 1px;
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.hero-proof__stars > span {
+  display: inline-flex;
+}
+
+.hero-proof__star--on {
+  color: var(--color-gold);
+}
+
+.hero-proof__sep {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-gold);
+}
+
+/* ── Home search band: the search box sits under the hero, on screen at once.
+   The height is reserved so nothing moves when the box is drawn into it. ── */
+.home-search {
+  min-height: 6.75rem;
+  padding: 1.1rem 2rem;
+  background: var(--color-cream);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.home-search .pg-search-bar {
+  max-width: 1280px;
+  margin: 0 auto;
+  border-width: 2px;
+}
+
+.home-search .pg-search-icon {
+  padding: 0 14px 0 26px;
+}
+
+.home-search .pg-search-icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.home-search .pg-search-input {
+  padding: 22px 0;
+  font-size: 1.25rem;
+}
+
+@media (max-width: 768px) {
+  .home-search {
+    min-height: 5.25rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .home-search .pg-search-icon {
+    padding: 0 10px 0 18px;
+  }
+
+  .home-search .pg-search-input {
+    padding: 18px 0;
+    font-size: 1.1rem;
+  }
+}
+
+/* ── Trust Badges ── */
+/* The strip is the bottom edge of the hero photo, on white so it reads the
+   same over every slide. */
+.trust-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  padding: 0.65rem 2rem;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.94);
+  border-top: 1px solid var(--color-border);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.trust-bar-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.trust-item {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius-md);
+  transition: background var(--transition-base);
+}
+
+.trust-item:hover {
+  background: var(--color-primary-tint);
+}
+
+.trust-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-primary-tint);
+  color: var(--color-primary-text);
+  box-shadow: inset 0 0 0 1px rgba(216, 169, 74, 0.4);
+  flex-shrink: 0;
+  transition:
+    background var(--transition-base),
+    color var(--transition-base);
+}
+
+.trust-item:hover .trust-icon {
+  background: var(--gradient-gold);
+  color: var(--color-espresso);
+}
+
+.trust-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.trust-text__label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-text);
+  line-height: 1.25;
+}
+
+.trust-text__note {
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+/* Five columns do not fit below tablet width; two keeps the pairs readable
+   rather than letting flex-wrap leave a ragged orphan row. */
+@media (max-width: 1080px) {
+  /* The strip is the hero's bottom edge, so it stays one row: five short
+     columns, icon above the label, the small notes left out. */
+  .hero {
+    padding-bottom: 10.5rem;
+  }
+  .hero-dots {
+    bottom: 7.6rem;
+  }
+  .trust-bar {
+    padding: 0.55rem 1rem;
+  }
+  .trust-item {
+    flex-direction: column;
+    text-align: center;
+    gap: 0.3rem;
+    padding: var(--sp-1) var(--sp-2);
+  }
+  .trust-icon {
+    width: 34px;
+    height: 34px;
+  }
+  .trust-text__label {
+    font-size: 0.78rem;
+  }
+  .trust-text__note {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .hero {
+    padding-bottom: 7rem;
+  }
+  .hero-dots {
+    bottom: 4.25rem;
+  }
+  .trust-bar {
+    padding: 0.6rem 0;
+  }
+
+  /* One swipeable row of compact chips rather than a 2-column grid with a
+     fifth item left hanging on its own line. */
+  .trust-bar-inner {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding: 0 1rem;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  .trust-bar-inner::-webkit-scrollbar {
+    display: none;
+  }
+
+  .trust-item {
+    flex: 0 0 auto;
+    flex-direction: row;
+    text-align: left;
+    scroll-snap-align: start;
+    background: var(--color-cream);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    padding: 0.35rem 0.85rem 0.35rem 0.4rem;
+  }
+
+  .trust-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .trust-text__note {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  /* The clamp() above floors out at 2.1rem, which still reads as a large
+     two-line headline over a narrow phone-width hero photo. */
+  .hero h2 {
+    font-size: 1.85rem;
+  }
+  .hero-eyebrow {
+    font-size: 0.68rem;
+    padding: 0.32rem 1rem;
+    margin-bottom: 1rem;
+  }
+  .hero p {
+    font-size: 0.92rem;
+    margin-bottom: 1.4rem;
+  }
+  .hero-proof {
+    margin-top: 1.2rem;
+    font-size: 0.78rem;
+  }
+  /* One line only at this width; the announcement bar already says it. */
+  .hero-proof__sep,
+  .hero-proof__extra {
+    display: none;
+  }
+
+  .trust-text__label {
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+
+  .trust-item {
+    gap: 0.5rem;
+  }
+  .hero {
+    padding: 2.5rem 1.5rem 7rem;
+  }
+
+  /* The desktop 2.5rem side padding leaves the pair almost edge-to-edge at
+     this width. */
+  .hero-btn,
+  .hero-btn-outline {
+    padding: 0.7rem 1.4rem;
+    font-size: 0.85rem;
+  }
+
+  /* The dots are a deliberately small visual indicator, and the enlarged
+     44x44 tap area (kept from the desktop-derived rule below) spread 8 of
+     them across more width than the hero has room for on a narrow phone,
+     reading as oversized and far apart. Swiping is now a fully-supported
+     alternative way to change slides, so the hit area can shrink well
+     below the 44px guideline without losing the only way to navigate. The
+     button grows to a smaller hit area and stays invisible; the dot itself
+     moves to ::before at its own (also reduced) size so the two can differ. */
+  .hero-dots {
+    gap: 0;
+  }
+  .hero-dot,
+  .hero-dot--active {
+    /* The base .hero-dot--active rule paints its own background/border on
+       the element itself - now that this element is the enlarged hit area
+       rather than the visible dot, both must be cancelled here so the
+       ::before dot is the only thing actually drawn. */
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    transform: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hero-dot::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.6);
+    transition:
+      background 0.25s,
+      border-color 0.25s,
+      transform 0.25s;
+  }
+  .hero-dot--active::before {
+    background: var(--color-gold);
+    border-color: var(--color-gold);
+    transform: scale(1.35);
+  }
+}

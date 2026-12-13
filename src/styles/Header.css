@@ -1,0 +1,1633 @@
+.header {
+  /* What the bar's responsive rules measure (see @container site-header below). */
+  container: site-header / inline-size;
+  /* Slightly translucent + blurred rather than solid white: as the cream page
+     scrolls underneath, the bar picks up a hint of warmth instead of sitting
+     on the page as a hard white slab. */
+  background: rgba(255, 255, 255, 0.9);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  backdrop-filter: saturate(180%) blur(14px);
+  color: var(--color-text);
+  box-shadow: 0 1px 0 rgba(40, 25, 10, 0.06), 0 6px 20px rgba(40, 25, 10, 0.06);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid var(--color-border);
+  transition:
+    background var(--transition-base),
+    box-shadow var(--transition-base);
+}
+
+.header--scrolled {
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 1px 0 rgba(40, 25, 10, 0.06), 0 10px 30px rgba(40, 25, 10, 0.12);
+}
+
+/* Gold hairline along the bottom edge, strongest under the logo and fading
+   across the bar — gives the header a finished edge that a uniform 1px border
+   cannot. */
+.header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--color-gold) 0%,
+    rgba(216, 169, 74, 0.55) 26%,
+    rgba(216, 169, 74, 0) 62%
+  );
+  pointer-events: none;
+}
+
+.header-top {
+  max-width: 1760px;
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 2.5vw, 2.5rem);
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  gap: clamp(0.5rem, 1.5vw, 1.25rem);
+}
+
+/* ── Brand ───────────────────────────────────────────────────────────────── */
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  color: inherit;
+  /* Shrinkable (not 0) so the title truncates instead of forcing the header
+     past 320px — the burger and action buttons beside it stay flex-shrink:0,
+     so this is the only thing that ever gives. min-width:0 is required for a
+     flex item to shrink below its content's natural size at all. */
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.header-logo {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+
+.header-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.header-title {
+  font-family: var(--font-heading);
+  font-size: 1.24rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #2d1a06;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  /* Truncates with an ellipsis rather than overflowing the header once
+     .header-brand runs out of room to shrink into. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.header-tagline {
+  font-size: 0.62rem;
+  color: var(--color-primary);
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ── Primary nav ─────────────────────────────────────────────────────────── */
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  margin-left: auto;
+}
+
+.header-nav-item {
+  position: relative;
+}
+
+.header-nav .nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 38px;
+  color: #46341f;
+  background: none;
+  border: 1px solid transparent;
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+  font-family: inherit;
+  padding: 0 0.85rem;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.header-nav .nav-link:hover {
+  background: var(--color-primary-tint);
+  color: var(--color-primary-text);
+}
+
+.nav-link--catalog {
+  background: var(--color-primary-tint);
+  border-color: #f0dcbf;
+  color: var(--color-primary-text);
+  font-weight: 700;
+}
+
+.nav-link--catalog:hover,
+.nav-link--open {
+  background: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+  color: #fff;
+}
+
+.nav-link__caret {
+  transition: transform var(--transition-fast);
+}
+
+.nav-link--open .nav-link__caret {
+  transform: rotate(180deg);
+}
+
+.header-nav .nav-link--active {
+  background: var(--color-primary-tint);
+  color: var(--color-primary-text);
+  border-color: #f0dcbf;
+  font-weight: 700;
+}
+
+/* ── Catalog mega menu ───────────────────────────────────────────────────── */
+.header-catalog-menu {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(760px, calc(100vw - 32px));
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: var(--sp-4);
+  z-index: 700;
+  animation: headerMenuIn var(--transition-base);
+}
+
+/* Animates opacity/margin only (not transform) so it layers cleanly on top of
+   the centering translateX(-50%) on desktop and the transform:none override
+   on mobile without clobbering either. */
+@keyframes headerMenuIn {
+  from {
+    opacity: 0;
+    margin-top: -6px;
+  }
+  to {
+    opacity: 1;
+    margin-top: 0;
+  }
+}
+
+.header-catalog-menu__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.header-catalog-card {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border: 1px solid transparent;
+  background: none;
+  border-radius: var(--radius-md);
+  padding: 0.6rem;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.header-catalog-card:hover {
+  background: var(--color-primary-tint);
+  border-color: #f0dcbf;
+}
+
+.header-catalog-card__emoji {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--color-primary-tint);
+  border: 1px solid #f0dcbf;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+
+.header-catalog-card:hover .header-catalog-card__emoji {
+  background: #fff;
+}
+
+.header-catalog-card__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.header-catalog-card__title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--color-text);
+  line-height: 1.25;
+}
+
+.header-catalog-card__count {
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+}
+
+/* ── Right-hand actions ──────────────────────────────────────────────────── */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.header-icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  color: #46341f;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.header-icon-btn:hover {
+  background: var(--color-primary-tint);
+  color: var(--color-primary-text);
+  border-color: #f0dcbf;
+}
+
+.header-icon-btn--active {
+  background: var(--color-primary-tint);
+  color: var(--color-primary-text);
+  border-color: #f0dcbf;
+}
+
+.header-icon-badge {
+  position: absolute;
+  top: 1px;
+  right: 0;
+  background: var(--color-danger);
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 800;
+  border-radius: var(--radius-pill);
+  padding: 1px 4px;
+  min-width: 16px;
+  text-align: center;
+  line-height: 1.35;
+  pointer-events: none;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+/* The header's single primary action. */
+.header-cart-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: var(--gradient-primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-pill);
+  height: 40px;
+  padding: 0 1.05rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  letter-spacing: 0.01em;
+  /* Inset highlight along the top edge reads as a light source above the
+     button, which is what stops a flat gradient looking like a sticker. */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    var(--shadow-sm);
+  transition:
+    filter var(--transition-base),
+    transform var(--transition-base),
+    box-shadow var(--transition-base);
+}
+
+/* Gradients can't be transitioned, so hover shifts brightness instead of
+   swapping to a second background. */
+.header-cart-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    var(--shadow-hover);
+}
+
+.cart-count {
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--color-primary-text);
+  border-radius: var(--radius-pill);
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cart-count--bump {
+  animation: cartCountBump 520ms var(--ease-spring);
+}
+
+@keyframes cartCountBump {
+  0% {
+    transform: scale(0.4);
+  }
+  55% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Nav links: a gold underline grows from the centre on hover. */
+.header-nav .nav-link:not(.nav-link--catalog) {
+  position: relative;
+}
+
+.header-nav .nav-link:not(.nav-link--catalog)::after {
+  content: '';
+  position: absolute;
+  left: 0.85rem;
+  right: 0.85rem;
+  bottom: 5px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--gradient-gold);
+  transform: scaleX(0);
+  transition: transform 260ms var(--ease-out);
+}
+
+.header-nav .nav-link:not(.nav-link--catalog):hover::after,
+.header-nav .nav-link--active::after {
+  transform: scaleX(1);
+}
+
+.header-login-btn,
+.header-account-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: #fff;
+  color: var(--color-primary-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  height: 40px;
+  padding: 0 1rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.header-login-btn:hover,
+.header-account-btn:hover,
+.header-account-btn--open {
+  background: var(--color-primary-tint);
+  border-color: var(--color-primary-light);
+}
+
+.header-admin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--admin-navy);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-pill);
+  height: 40px;
+  padding: 0 1rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.header-admin-btn:hover {
+  background: var(--admin-navy-dark);
+  transform: translateY(-1px);
+}
+
+/* ── Account dropdown ────────────────────────────────────────────────────── */
+.header-account-wrap {
+  position: relative;
+}
+
+.header-account-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 250px;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: 0.4rem;
+  z-index: 700;
+  animation: headerMenuIn var(--transition-base);
+}
+
+.header-account-menu__head {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 0.55rem 0.7rem 0.7rem;
+  border-bottom: 1px solid var(--color-border);
+  margin-bottom: 0.35rem;
+}
+
+.header-account-menu__hello {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.header-account-menu__email {
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.header-account-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.7rem;
+  font-size: 0.87rem;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--color-text);
+  cursor: pointer;
+  text-align: left;
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.header-account-menu__item:hover {
+  background: var(--color-primary-tint);
+  color: var(--color-primary-text);
+}
+
+.header-account-menu__item--danger:hover {
+  background: #fdecea;
+  color: var(--color-danger);
+}
+
+.header-account-menu__count {
+  margin-left: auto;
+  background: var(--color-primary-dark);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  border-radius: var(--radius-pill);
+  padding: 1px 7px;
+}
+
+/* ── Burger + drawer (small screens) ─────────────────────────────────────── */
+.header-burger {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.header-burger:hover {
+  background: var(--color-primary-tint);
+}
+
+.header-drawer {
+  display: none;
+  border-top: 1px solid var(--color-border);
+  background: #fff;
+  padding: var(--sp-4) clamp(1rem, 4vw, 1.5rem) var(--sp-5);
+  max-height: calc(100vh - var(--header-height));
+  /* 100vh on a phone is the viewport with the browser toolbar *hidden*, so
+     sizing this menu against it lets the bottom entries sit under the real
+     toolbar with no way to scroll to them. dvh tracks the visible height. */
+  max-height: calc(100dvh - var(--header-height));
+  overflow-y: auto;
+  animation: headerMenuIn var(--transition-base);
+}
+
+.header-drawer__section {
+  margin-bottom: var(--sp-4);
+}
+
+.header-drawer__section:last-child {
+  margin-bottom: 0;
+}
+
+.header-drawer__label {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  padding: 0 0.2rem 0.45rem;
+}
+
+.header-drawer__item {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  min-height: 46px;
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.55rem;
+  font-size: 0.94rem;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--color-text);
+  cursor: pointer;
+  text-align: left;
+  transition: background var(--transition-fast);
+}
+
+.header-drawer__item:hover {
+  background: var(--color-primary-tint);
+  color: var(--color-primary-text);
+}
+
+.header-drawer__item--danger {
+  color: var(--color-danger);
+}
+
+/* The product-family glyphs are emoji (they come from the catalog data), which
+   would read as strays next to the line icons in the same list — a tinted
+   badge makes them look chosen rather than pasted in. */
+.header-drawer__emoji {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-primary-tint);
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+.header-drawer__count {
+  margin-left: auto;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+/* ── Notification dropdown ───────────────────────────────────────────────── */
+.header-notif-wrap {
+  position: relative;
+}
+
+.header-notif-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(320px, calc(100vw - 24px));
+  max-height: 400px;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  z-index: 500;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  animation: headerMenuIn var(--transition-base);
+}
+
+/* Phones: the bell sits near the left of the header, so a panel lined up with
+   its right edge hung off the left of the screen. Anchor it to the header
+   itself instead (the sticky .header is the positioned ancestor once the
+   wrap stops being one) and span the screen. */
+@media (max-width: 640px) {
+  .header-notif-wrap {
+    position: static;
+  }
+
+  .header-notif-dropdown {
+    top: calc(100% + 8px);
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-height: min(400px, 70dvh);
+  }
+}
+
+.header-notif-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.header-notif-title {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--color-text);
+}
+
+.header-notif-close {
+  display: inline-flex;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-text-muted);
+  padding: 2px;
+  transition: color var(--transition-fast);
+}
+
+.header-notif-close:hover {
+  color: var(--color-text);
+}
+
+.header-notif-empty {
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.header-notif-list {
+  overflow-y: auto;
+  flex: 1;
+}
+
+.header-notif-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 16px;
+  border-bottom: 1px solid #f6efe6;
+  transition: background var(--transition-fast);
+}
+
+.header-notif-item:last-child {
+  border-bottom: none;
+}
+
+.header-notif-item:hover {
+  background: var(--color-cream);
+}
+
+.header-notif-item--unread {
+  background: #fffaf2;
+}
+
+.header-notif-icon {
+  display: inline-flex;
+  color: var(--color-primary);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.header-notif-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.header-notif-msg-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: 2px;
+  /* A long web address or code with no spaces was cut off at the panel's edge. */
+  overflow-wrap: anywhere;
+}
+
+.header-notif-msg {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  line-height: 1.45;
+  /* The admin writes the message with line breaks and sees them on the
+     Notifications screen; the customer gets the same paragraphs. */
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.header-notif-when {
+  margin: 3px 0 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.header-notif-cta {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 0.75rem;
+  /* --color-primary was 3.2:1 on the unread row's cream: under the 4.5:1
+     that small text needs. The deep brand brown is 6.3:1. */
+  color: var(--color-primary-deep);
+  font-weight: 700;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.header-notif-cta:hover {
+  text-decoration: underline;
+}
+
+/* ── Admin alerts in the bell ─────────────────────────────────────────────
+   Severity reads three ways: colour, symbol (octagon / triangle / circle)
+   and the words on the chip, so it never rests on colour alone. */
+.header-notif-dropdown--alerts {
+  --sev-critical: #b42318;
+  --sev-critical-bg: #fdeceb;
+  --sev-critical-line: #f2b8b3;
+  --sev-warning: #a85a00;
+  --sev-warning-bg: #fff3df;
+  --sev-warning-line: #f5cf8f;
+  --sev-info: #1d5fa8;
+  --sev-info-bg: #e8f1fc;
+  --sev-info-line: #b7d2f3;
+  --sev-success: #1a7a3c;
+  --sev-success-bg: #e8f6ed;
+  --sev-success-line: #b9dfc7;
+  width: min(410px, calc(100vw - 24px));
+  max-height: min(560px, 78dvh);
+}
+
+@media (max-width: 640px) {
+  .header-notif-dropdown--alerts {
+    width: auto;
+    max-height: min(560px, 75dvh);
+  }
+}
+
+.header-icon-badge--warning {
+  background: #b45309;
+}
+
+.header-icon-badge--info {
+  background: #1d5fa8;
+}
+
+.header-icon-badge--success {
+  background: #1a7a3c;
+}
+
+.hna-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--color-border);
+  background: #fffaf4;
+  flex-shrink: 0;
+}
+
+.hna-chip {
+  --chip: var(--color-espresso);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.hna-chip:hover {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--chip) 25%, transparent);
+}
+
+.hna-chip:focus-visible {
+  outline: 2px solid var(--chip);
+  outline-offset: 2px;
+}
+
+/* The chip in use is filled with its colour. */
+.hna-chip.hna-chip--on,
+.hna-chip.hna-chip--on:hover {
+  color: #fff;
+  background: var(--chip);
+  border-color: var(--chip);
+}
+
+.hna-chip--all {
+  color: var(--color-espresso);
+  background: #fff;
+  border-color: var(--color-border);
+}
+
+.hna-chip--all.hna-chip--on {
+  color: #fff;
+  background: var(--color-espresso);
+  border-color: var(--color-espresso);
+}
+
+.hna-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 4px 8px;
+  margin-left: auto;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--color-primary-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.hna-clear:hover {
+  color: var(--color-text);
+}
+
+.header-notif-dropdown--alerts .header-notif-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.hna-unread-pill {
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #fff;
+  background: var(--color-danger);
+}
+
+.hna-markall {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  margin-right: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: #fff;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--color-primary-text);
+  cursor: pointer;
+}
+
+.hna-markall:hover {
+  background: var(--color-primary-tint);
+}
+
+.hna-li {
+  position: relative;
+}
+
+.hna-li:has(.hna-read) .hna-meta {
+  min-height: 30px;
+  padding-right: 122px;
+}
+
+/* Sits on the line with the time and the link, at the alert's right edge
+   (outside the alert's own button: a button cannot hold another one). */
+.hna-read {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+  padding: 3px 10px;
+  border: 1px solid #b9dfc7;
+  border-radius: var(--radius-pill);
+  background: #fff;
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--color-success);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.hna-read:hover {
+  background: #e8f6ed;
+  border-color: var(--color-success);
+}
+
+.hna-read:focus-visible {
+  outline: 2px solid var(--color-success);
+  outline-offset: 2px;
+}
+
+.hna-status--none {
+  flex-wrap: wrap;
+  color: var(--color-text);
+  background: var(--color-cream);
+}
+
+.hna-status--none .hna-clear {
+  margin-left: 0;
+}
+
+.hna-chip--critical {
+  --chip: var(--sev-critical);
+  color: var(--sev-critical);
+  background: var(--sev-critical-bg);
+  border-color: var(--sev-critical-line);
+}
+
+.hna-chip--warning {
+  --chip: var(--sev-warning);
+  color: var(--sev-warning);
+  background: var(--sev-warning-bg);
+  border-color: var(--sev-warning-line);
+}
+
+.hna-chip--success {
+  --chip: var(--sev-success);
+  color: var(--sev-success);
+  background: var(--sev-success-bg);
+  border-color: var(--sev-success-line);
+}
+
+.hna-chip--info {
+  --chip: var(--sev-info);
+  color: var(--sev-info);
+  background: var(--sev-info-bg);
+  border-color: var(--sev-info-line);
+}
+
+.hna-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hna-item {
+  --tone: var(--sev-info);
+  --tone-bg: var(--sev-info-bg);
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+  width: 100%;
+  padding: 12px 14px 12px 11px;
+  border: none;
+  border-left: 4px solid var(--tone);
+  border-bottom: 1px solid #f3e9dc;
+  background: #fff;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.hna-item--critical {
+  --tone: var(--sev-critical);
+  --tone-bg: var(--sev-critical-bg);
+}
+
+.hna-item--warning {
+  --tone: var(--sev-warning);
+  --tone-bg: var(--sev-warning-bg);
+}
+
+.hna-item--success {
+  --tone: var(--sev-success);
+  --tone-bg: var(--sev-success-bg);
+}
+
+.hna-item:hover,
+.hna-item:focus-visible {
+  background: var(--tone-bg);
+}
+
+.hna-item:focus-visible {
+  outline: 2px solid var(--tone);
+  outline-offset: -2px;
+}
+
+.hna-item--new {
+  background: #fffaf2;
+}
+
+.hna-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: var(--tone);
+  background: var(--tone-bg);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 25%, transparent);
+}
+
+.hna-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.hna-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hna-kind {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tone);
+}
+
+.hna-new {
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  color: #fff;
+  background: var(--tone);
+}
+
+.hna-title {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.hna-msg {
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: #4d3d2c;
+  overflow-wrap: anywhere;
+}
+
+.hna-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 3px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.hna-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-weight: 800;
+  color: var(--tone);
+}
+
+.hna-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.hna-status--clear {
+  color: var(--color-success);
+  background: #e8f6ed;
+}
+
+.hna-status--error {
+  color: var(--sev-critical);
+  background: var(--sev-critical-bg);
+}
+
+.hna-status .rdf-icon {
+  flex-shrink: 0;
+}
+
+.hna-messages {
+  border-top: 1px solid var(--color-border);
+}
+
+.hna-heading {
+  margin: 0;
+  padding: 10px 16px 4px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+/* The bar changes shape by the room it has measured in the text size it is set in
+   (em of the bar's own text), not in pixels: at 200% text a 1280px screen is as
+   narrow as a 640px one, and a pixel breakpoint left the right-hand buttons 80px
+   past the edge of the screen. 73.75em and 62.5em are 1180px and 1000px at normal
+   size. Browsers without container queries keep the pixel breakpoints. */
+@container site-header (max-width: 73.75em) {
+  .header-tagline {
+    display: none;
+  }
+
+  /* Without the tagline the name stacks, "Rohini" over "Dry Fruits", so the
+     lockup keeps two lines at every width. On one line it ran out of room
+     beside the nav (cut to "Rohini Dry F…" at 1024px) and, on phones, beside
+     a signed-in customer's bell, cart and account buttons (cut to "R…"). */
+  .header-title {
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+    line-height: 1;
+  }
+
+  .header-title__sub {
+    margin-top: 3px;
+    font-family: var(--font-body);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--color-primary-text);
+  }
+
+  .header-nav .nav-link {
+    padding: 0 0.65rem;
+    font-size: 0.85rem;
+  }
+}
+
+@supports not (container-type: inline-size) {
+  @media (max-width: 1180px) {
+    .header-tagline {
+      display: none;
+    }
+  
+    /* Without the tagline the name stacks, "Rohini" over "Dry Fruits", so the
+       lockup keeps two lines at every width. On one line it ran out of room
+       beside the nav (cut to "Rohini Dry F…" at 1024px) and, on phones, beside
+       a signed-in customer's bell, cart and account buttons (cut to "R…"). */
+    .header-title {
+      display: flex;
+      flex-direction: column;
+      overflow: visible;
+      line-height: 1;
+    }
+  
+    .header-title__sub {
+      margin-top: 3px;
+      font-family: var(--font-body);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--color-primary-text);
+    }
+  
+    .header-nav .nav-link {
+      padding: 0 0.65rem;
+      font-size: 0.85rem;
+    }
+  }
+}
+
+/* Below this the nav does not fit on one line, so it moves into the drawer
+   rather than wrapping the bar onto three rows. */
+@container site-header (max-width: 62.5em) {
+  .header-burger {
+    display: inline-flex;
+  }
+
+  .header-nav {
+    display: none;
+  }
+
+  .header-drawer {
+    display: block;
+  }
+
+  .header-brand {
+    margin-right: auto;
+  }
+
+  .header-cart-btn__label,
+  .header-login-btn__label,
+  .header-account-btn__label,
+  .header-admin-btn__label {
+    display: none;
+  }
+
+  .header-cart-btn,
+  .header-login-btn,
+  .header-account-btn,
+  .header-admin-btn {
+    padding: 0 0.7rem;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .header-brand {
+    min-height: 44px;
+  }
+
+  /* Icon-only on phones: a circle the same size as the bell beside it, not a
+     wider, taller navy blob. */
+  .header-admin-btn {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+  }
+}
+
+@supports not (container-type: inline-size) {
+  @media (max-width: 1000px) {
+    .header-burger {
+      display: inline-flex;
+    }
+  
+    .header-nav {
+      display: none;
+    }
+  
+    .header-drawer {
+      display: block;
+    }
+  
+    .header-brand {
+      margin-right: auto;
+    }
+  
+    .header-cart-btn__label,
+    .header-login-btn__label,
+    .header-account-btn__label,
+    .header-admin-btn__label {
+      display: none;
+    }
+  
+    .header-cart-btn,
+    .header-login-btn,
+    .header-account-btn,
+    .header-admin-btn {
+      padding: 0 0.7rem;
+      min-width: 44px;
+      min-height: 44px;
+    }
+  
+    .header-brand {
+      min-height: 44px;
+    }
+  
+    /* Icon-only on phones: a circle the same size as the bell beside it, not a
+       wider, taller navy blob. */
+    .header-admin-btn {
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      min-height: 40px;
+      padding: 0;
+      justify-content: center;
+      flex-shrink: 0;
+      border-radius: 50%;
+    }
+  }
+}
+
+@media (max-width: 560px) {
+  .header-logo {
+    width: 40px;
+    height: 40px;
+  }
+
+  .header-title__main {
+    font-size: 1.18rem;
+  }
+
+  .header-title__sub {
+    font-size: 0.68rem;
+  }
+
+  .header-top {
+    gap: 0.4rem;
+  }
+
+  .header-actions {
+    gap: 0.15rem;
+  }
+
+  .header-catalog-menu__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Phones: the wishlist is one tap away in the account menu (and the tab bar),
+   so its header icon gives its room to the shop name, and the account button
+   drops its chevron for the same reason. */
+@media (max-width: 480px) {
+  .header-icon-btn--wishlist,
+  .header-account-btn__chev {
+    display: none;
+  }
+}
+
+/* Small phones (360px and below): the full shop name was truncating to
+   "Rohini Dry ...". A tighter bar and a slightly smaller logo and title give
+   it room to show whole. */
+@media (max-width: 380px) {
+  .header-top {
+    padding: 0 0.6rem;
+    gap: 0.3rem;
+  }
+
+  .header-brand {
+    gap: 0.4rem;
+  }
+
+  .header-logo {
+    width: 34px;
+    height: 34px;
+  }
+
+  .header-title__main {
+    font-size: 1.06rem;
+  }
+
+  .header-cart-btn {
+    padding: 0 0.5rem;
+    gap: 0.3rem;
+  }
+}
+
+/* The narrowest phones (320px): both lines a step smaller. */
+@media (max-width: 339px) {
+  .header-title__main {
+    font-size: 0.98rem;
+  }
+
+  .header-title__sub {
+    font-size: 0.6rem;
+  }
+}
+
+/* A phone with its text enlarged (200% on a 390px screen is about 12em): the
+   shop name needs more room than the bar has left beside the buttons, so it ran
+   under them. Measured in em, like the rest of the bar, so it follows however
+   the text is enlarged and a phone at normal size is not touched. */
+@container site-header (max-width: 16em) {
+  .header-brand {
+    gap: 0.4rem;
+  }
+
+  .header-logo {
+    width: 34px;
+    height: 34px;
+  }
+
+  .header-title__main {
+    font-size: 0.98rem;
+  }
+
+  .header-title__sub {
+    font-size: 0.6rem;
+  }
+}
+
+/* ── A customer's order updates: calm and simple ─────────────────────────
+   Reassuring rather than alarming: no warning signs or edge bars, a tone
+   per kind of news (on its way, done, something changed), the shop's
+   brown for "new", and a quiet "Mark as read". */
+.header-notif-dropdown--simple {
+  --sev-progress: #9a5815;
+  --sev-progress-bg: #f7ecdd;
+  --sev-done: #1a7a3c;
+  --sev-done-bg: #e8f6ed;
+  --sev-issue: #a8475a;
+  --sev-issue-bg: #fbeef1;
+  --sev-neutral: #6b5a48;
+  --sev-neutral-bg: #f3ede6;
+}
+
+.hna-item--progress {
+  --tone: var(--sev-progress);
+  --tone-bg: var(--sev-progress-bg);
+}
+
+.hna-item--done {
+  --tone: var(--sev-done);
+  --tone-bg: var(--sev-done-bg);
+}
+
+.hna-item--issue {
+  --tone: var(--sev-issue);
+  --tone-bg: var(--sev-issue-bg);
+}
+
+.hna-item--neutral {
+  --tone: var(--sev-neutral);
+  --tone-bg: var(--sev-neutral-bg);
+}
+
+.header-icon-badge--brand {
+  background: var(--color-primary-dark);
+}
+
+.header-notif-dropdown--simple .hna-unread-pill {
+  background: var(--color-primary-dark);
+}
+
+.header-notif-dropdown--simple .hna-item {
+  border-left: none;
+  padding-left: 14px;
+}
+
+.header-notif-dropdown--simple .hna-item:hover,
+.header-notif-dropdown--simple .hna-item:focus-visible {
+  background: #fdf6ee;
+}
+
+.header-notif-dropdown--simple .hna-item--new {
+  background: #fffaf3;
+}
+
+.header-notif-dropdown--simple .hna-icon {
+  width: 38px;
+  height: 38px;
+  box-shadow: none;
+}
+
+.header-notif-dropdown--simple .hna-kind {
+  font-size: 0.8rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* "New" becomes a small dot (its word is still read out). */
+.header-notif-dropdown--simple .hna-new {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  overflow: hidden;
+  font-size: 0;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+
+.header-notif-dropdown--simple .hna-go {
+  color: var(--color-primary-text);
+}
+
+.header-notif-dropdown--simple .hna-read {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-weight: 700;
+}
+
+.header-notif-dropdown--simple .hna-read:hover {
+  border-color: var(--color-border);
+  background: var(--color-primary-tint);
+  color: var(--color-primary-text);
+}
+
+.header-notif-dropdown--simple .hna-read:focus-visible {
+  outline-color: var(--color-primary-dark);
+}
+
+.header-notif-dropdown--simple .hna-status--clear {
+  color: var(--color-text);
+  background: var(--color-cream);
+}
+
+.hna-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: none;
+  border-top: 1px solid var(--color-border);
+  background: #fffaf4;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--color-primary-text);
+  cursor: pointer;
+}
+
+.hna-more:hover {
+  background: var(--color-primary-tint);
+}
+
+.hna-more:focus-visible {
+  outline: 2px solid var(--color-primary-dark);
+  outline-offset: -2px;
+}
+
+.hna-more-count {
+  font-weight: 600;
+  color: var(--color-text-muted);
+}

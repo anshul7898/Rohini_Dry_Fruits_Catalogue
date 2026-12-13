@@ -1,0 +1,857 @@
+.ctc-page {
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: var(--sp-6) var(--sp-5) var(--sp-10);
+  min-height: 80vh;
+}
+
+.ctc-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-3);
+  position: relative;
+}
+
+.ctc-back-btn {
+  position: absolute;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--color-primary-tint);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  /* --color-primary only cleared 2.85:1 here, and even -dark measured
+     4.06:1 in-browser - both under the 4.5:1 AA floor. --color-text is the
+     codebase's standard body text shade, comfortably clear of it. */
+  color: var(--color-text);
+  cursor: pointer;
+  padding: 0.5rem 1.1rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-family: inherit;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.ctc-back-btn:hover {
+  background: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+  color: #fff;
+}
+
+
+.ctc-title {
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0;
+}
+
+/* ── Ornamented section heading ─────────────────────────────────────────────
+   One reusable pair for every band on this page (channels, FAQ): a gold
+   eyebrow carrying the hairline, then whatever heading or intro follows. */
+.ctc-sec-head {
+  text-align: center;
+  margin-bottom: var(--sp-6);
+}
+
+.ctc-eyebrow {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-gold-text);
+  padding-bottom: 0.55rem;
+  position: relative;
+}
+
+.ctc-eyebrow::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+  width: 64px;
+  height: 2px;
+  background: var(--rule-gold);
+}
+
+.ctc-intro {
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: var(--fs-md);
+  max-width: 52ch;
+  margin: var(--sp-3) auto 0;
+  line-height: 1.7;
+}
+
+/* ── Channel cards ──────────────────────────────────────────────────────────
+   The main event on this page, so they get the deepest treatment: a sheen on
+   the face, a gold hairline that only appears on hover, an icon chip that
+   inverts, and a real lift. Three of the four are links, and everything
+   about them should say so before the cursor arrives. */
+/* Five channels: one row on wide screens, then 3, 2 and 1 across. A
+   wrapping flex row so any leftover cards are centred rather than hanging
+   off the left of a half-empty last row. */
+.ctc-grid {
+  --ctc-per-row: 5;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-5);
+  margin-bottom: var(--sp-8);
+}
+
+.ctc-grid > .ctc-card {
+  flex: 0 1
+    calc((100% - (var(--ctc-per-row) - 1) * var(--sp-5)) / var(--ctc-per-row));
+  min-width: 0;
+}
+
+@media (max-width: 1200px) {
+  .ctc-grid {
+    --ctc-per-row: 3;
+  }
+}
+
+@media (max-width: 760px) {
+  .ctc-grid {
+    --ctc-per-row: 2;
+  }
+}
+
+@media (max-width: 480px) {
+  .ctc-grid {
+    --ctc-per-row: 1;
+  }
+}
+
+.ctc-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-6) var(--sp-5);
+  text-align: center;
+  box-shadow: var(--shadow-md);
+  color: var(--color-text);
+  text-decoration: none;
+  display: block;
+  transition:
+    box-shadow var(--transition-base),
+    transform var(--transition-base),
+    border-color var(--transition-base);
+}
+
+/* Light source across the top of the card face. */
+.ctc-card::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 42%;
+  background: var(--gradient-sheen);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+/* Gold hairline revealed on hover — ornament that rewards the interaction
+   instead of shouting for it. */
+.ctc-card--link::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--rule-gold);
+  opacity: 0;
+  transition: opacity var(--transition-base);
+  z-index: 1;
+}
+
+.ctc-card--link:hover,
+.ctc-card--link:focus-visible {
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-5px);
+  border-color: var(--color-primary-light);
+}
+
+.ctc-card--link:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring), var(--shadow-hover);
+}
+
+.ctc-card--link:hover::before,
+.ctc-card--link:focus-visible::before {
+  opacity: 1;
+}
+
+.ctc-icon {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-md);
+  background: var(--color-primary-tint);
+  color: var(--color-primary-text);
+  margin-bottom: var(--sp-4);
+  transition:
+    background var(--transition-base),
+    color var(--transition-base),
+    box-shadow var(--transition-base),
+    transform var(--transition-base);
+}
+
+.ctc-card--link:hover .ctc-icon,
+.ctc-card--link:focus-visible .ctc-icon {
+  background: var(--gradient-primary);
+  color: var(--color-white);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.ctc-card h4 {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-heading);
+  font-size: var(--fs-md);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  margin: 0 0 var(--sp-2);
+  color: var(--color-text);
+}
+
+.ctc-card p {
+  position: relative;
+  z-index: 1;
+  font-size: var(--fs-sm);
+  color: var(--color-text-muted);
+  margin: 0 0 var(--sp-4);
+  line-height: 1.55;
+}
+
+/* An address on one long unbroken token would otherwise widen the column. */
+.ctc-card-email {
+  overflow-wrap: anywhere;
+}
+
+.ctc-card-action {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--color-primary-text);
+}
+
+.ctc-card-action .rdf-icon {
+  transition: transform var(--transition-base);
+}
+
+.ctc-card--link:hover .ctc-card-action .rdf-icon,
+.ctc-card--link:focus-visible .ctc-card-action .rdf-icon {
+  transform: translateX(3px);
+}
+
+/* WhatsApp is the channel we actually want people to use, so it carries the
+   warm face and a stronger lift — one focal point in a row that was four
+   identical white tiles. */
+.ctc-card--chat {
+  background: var(--gradient-warm);
+  border-color: var(--color-primary-light);
+  box-shadow: var(--shadow-lg);
+}
+
+.ctc-card--chat .ctc-icon {
+  background: var(--gradient-primary);
+  color: var(--color-white);
+  box-shadow: var(--shadow-sm);
+}
+
+/* The one non-link card: numbers are the content, so the rows get their own
+   affordance rather than the card-level one. */
+.ctc-card--calls {
+  padding-bottom: var(--sp-5);
+}
+
+.ctc-phone-list,
+.ctc-email-list {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  text-align: left;
+}
+
+/* Label and number are separate flex items so a row that runs out of width
+   stacks them, instead of breaking the phone number itself across two lines -
+   which is what `overflow-wrap: anywhere` on the whole anchor used to do, and
+   why "Ishwardas" (one character longer than "Bharat") split its number while
+   the row below it stayed whole. */
+.ctc-phone-list a,
+.ctc-email-list a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px var(--sp-3);
+  color: var(--color-text);
+  text-decoration: none;
+  font-size: var(--fs-sm);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius-sm);
+  border-bottom: 1px dashed var(--color-border);
+  transition:
+    color var(--transition-fast),
+    background var(--transition-fast);
+}
+
+.ctc-phone-list a:last-child,
+.ctc-email-list a:last-child {
+  border-bottom: none;
+}
+
+.ctc-phone-list a:hover,
+.ctc-email-list a:hover,
+.ctc-phone-list a:focus-visible,
+.ctc-email-list a:focus-visible {
+  color: var(--color-primary-text);
+  background: var(--color-primary-tint);
+}
+
+.ctc-phone-list a:focus-visible,
+.ctc-email-list a:focus-visible {
+  outline: none;
+  /* The background tint alone isn't a strong enough boundary to read as a
+     focus indicator - same ring every other custom-styled control on this
+     page uses. */
+  box-shadow: var(--focus-ring);
+}
+
+.ctc-phone-list strong,
+.ctc-email-list strong {
+  color: var(--color-text-muted);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* The number is the thing being scanned for, so it carries the weight and is
+   never broken mid-token. */
+.ctc-phone-num {
+  white-space: nowrap;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Map ────────────────────────────────────────────────────────────────────
+   Framed rather than floating: a white mount with the page's deepest shadow,
+   so the embed reads as a plate on the page instead of a hole in it. */
+.ctc-map {
+  position: relative;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-3);
+  box-shadow: var(--shadow-feature);
+  margin-bottom: var(--sp-8);
+  overflow: hidden;
+}
+
+.ctc-map::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--rule-gold);
+}
+
+.ctc-map-frame {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+}
+
+.ctc-map iframe {
+  display: block;
+  width: 100%;
+  height: 340px;
+  border: none;
+}
+
+/* ── FAQ ────────────────────────────────────────────────────────────────────*/
+.ctc-faq {
+  margin-bottom: var(--sp-8);
+}
+
+.ctc-faq-title {
+  font-family: var(--font-heading);
+  font-size: var(--fs-xl);
+  color: var(--color-text);
+  text-align: center;
+  letter-spacing: -0.015em;
+  margin: var(--sp-2) 0 0;
+}
+
+.ctc-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.ctc-faq-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-4);
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-4) var(--sp-5);
+  box-shadow: var(--shadow-sm);
+  transition:
+    box-shadow var(--transition-base),
+    border-color var(--transition-base);
+}
+
+.ctc-faq-item:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-primary-light);
+}
+
+/* Gold numerals: ornament, and they give the stack a rhythm the plain cards
+   didn't have. */
+.ctc-faq-num {
+  flex: 0 0 auto;
+  font-family: var(--font-heading);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-gold-text);
+  background: var(--gradient-gold);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.ctc-faq-body {
+  min-width: 0;
+  /* Edited in Admin > Store Pages: a long link or word breaks rather than
+     pushing the page sideways. */
+  overflow-wrap: anywhere;
+}
+
+.ctc-faq-item h4 {
+  font-family: var(--font-heading);
+  font-size: var(--fs-base);
+  line-height: 1.35;
+  color: var(--color-text);
+  margin: 0 0 var(--sp-2);
+}
+
+.ctc-faq-item p {
+  font-size: var(--fs-sm);
+  color: var(--color-text-muted);
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* An answer edited in Admin > Store Pages may run to several paragraphs and
+   bullet points. */
+.ctc-faq-body > :is(p, ul) + :is(p, ul) {
+  margin-top: var(--sp-2);
+}
+
+.ctc-faq-points {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: var(--fs-sm);
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+.ctc-faq-skeleton {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.ctc-cta {
+  text-align: center;
+}
+
+.ctc-shop-btn {
+  background: var(--gradient-primary);
+  color: var(--color-white);
+  border: none;
+  padding: var(--sp-3) var(--sp-6);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-base);
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: var(--shadow-md);
+  transition:
+    transform var(--transition-base),
+    box-shadow var(--transition-base),
+    background var(--transition-base);
+}
+
+.ctc-shop-btn:hover {
+  background: var(--color-primary-dark);
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-2px);
+}
+
+.ctc-shop-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.ctc-shop-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ── Ask a Question ──────────────────────────────────────────────────────── */
+.ctc-queries {
+  max-width: 640px;
+  margin: 0 auto var(--sp-8);
+}
+
+.ctc-queries-title {
+  font-family: var(--font-heading);
+  font-size: var(--fs-xl);
+  color: var(--color-text);
+  text-align: center;
+  letter-spacing: -0.015em;
+  margin: var(--sp-2) 0 0;
+}
+
+.ctc-queries-locked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-4);
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-6) var(--sp-5);
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.ctc-queries-locked p {
+  color: var(--color-text-muted);
+  font-size: var(--fs-md);
+  margin: 0;
+}
+
+.ctc-query-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-5);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: var(--sp-5);
+}
+
+.ctc-query-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.ctc-query-field label {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.ctc-query-field input,
+.ctc-query-field textarea {
+  font-family: inherit;
+  font-size: var(--fs-base);
+  color: var(--color-text);
+  background: var(--color-cream);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--sp-3);
+  resize: vertical;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.ctc-query-field input:focus-visible,
+.ctc-query-field textarea:focus-visible {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-ring);
+}
+
+.ctc-query-field input[aria-invalid='true'],
+.ctc-query-field textarea[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.ctc-query-field-error {
+  color: var(--color-danger);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.ctc-query-form-error {
+  color: var(--color-danger);
+  background: rgba(192, 57, 43, 0.08);
+  border: 1px solid rgba(192, 57, 43, 0.25);
+  border-radius: var(--radius-md);
+  padding: var(--sp-3);
+  font-size: var(--fs-sm);
+  margin: 0;
+}
+
+.ctc-query-form-success {
+  color: var(--color-success);
+  background: rgba(26, 122, 60, 0.08);
+  border: 1px solid rgba(26, 122, 60, 0.25);
+  border-radius: var(--radius-md);
+  padding: var(--sp-3);
+  font-size: var(--fs-sm);
+  margin: 0;
+}
+
+.ctc-query-form > .ctc-shop-btn {
+  align-self: flex-start;
+}
+
+.ctc-query-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.ctc-query-empty {
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+}
+
+.ctc-query-item {
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-4) var(--sp-5);
+  box-shadow: var(--shadow-sm);
+}
+
+/* The question a bell link opened the page at. */
+.ctc-query-item--focus {
+  border-color: var(--color-success);
+  box-shadow: 0 0 0 3px rgba(26, 122, 60, 0.22), var(--shadow-sm);
+  scroll-margin-top: 120px;
+}
+
+.ctc-query-item-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.ctc-query-item-head h4 {
+  font-family: var(--font-heading);
+  font-size: var(--fs-base);
+  color: var(--color-text);
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ctc-query-status {
+  flex: 0 0 auto;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+.ctc-query-status--open {
+  color: #8a5a00;
+  background: #fff2d6;
+}
+
+.ctc-query-status--answered {
+  color: var(--color-success);
+  background: rgba(26, 122, 60, 0.12);
+}
+
+.ctc-query-item-date {
+  font-size: var(--fs-xs);
+  color: var(--color-text-muted);
+  margin: var(--sp-1) 0 var(--sp-2);
+}
+
+/* Line breaks kept (a question and our reply are often a few lines), and a
+   long unbroken word or link wraps: one made the whole page scroll sideways. */
+.ctc-query-item-msg {
+  font-size: var(--fs-sm);
+  color: var(--color-text);
+  line-height: 1.6;
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ctc-query-reply {
+  margin-top: var(--sp-3);
+  padding-top: var(--sp-3);
+  border-top: 1px dashed var(--color-border);
+}
+
+.ctc-query-reply-label {
+  display: block;
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  /* A darker gold than --color-gold-deep (#a9781c, 3.9:1 on white): small
+     capitals need 4.5:1 (axe color-contrast, 18 Nov 2026). */
+  color: #7a5410;
+  margin-bottom: var(--sp-1);
+}
+
+.ctc-query-reply p {
+  font-size: var(--fs-sm);
+  color: var(--color-text);
+  line-height: 1.6;
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ctc-query-item {
+  min-width: 0;
+}
+
+/* Error on the left, "120 / 2,000" on the right, under the question box. */
+.ctc-query-field-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--sp-3);
+}
+.ctc-query-count {
+  flex-shrink: 0;
+  font-size: var(--fs-xs);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ctc-query-load-error {
+  padding: var(--sp-4);
+  border-radius: var(--radius-md);
+  border: 1px solid #f0c9c4;
+  border-left: 4px solid var(--color-danger);
+  background: #fdf1ef;
+  color: #8f1f14;
+  font-size: var(--fs-sm);
+}
+.ctc-query-load-error p {
+  margin: 0 0 var(--sp-3);
+}
+.ctc-query-load-error button {
+  padding: 0.35rem 1rem;
+  border: 1.5px solid currentColor;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ctc-query-load-error button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+@media (max-width: 640px) {
+  /* Desktop centres .ctc-title across the full row and floats the back
+     button over it with position: absolute, which only works because
+     there's enough blank margin on both sides. On a phone that margin is
+     gone, so the button overlapped the title - putting it back in normal
+     flow (like every other page's back button) removes the need to guess
+     a padding wide enough to clear it, and shrinking the title keeps the
+     row from feeling oversized next to the button. */
+  .ctc-header {
+    justify-content: flex-start;
+    padding-left: 0;
+  }
+  .ctc-back-btn {
+    position: static;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.95rem;
+  }
+  .ctc-title {
+    font-size: var(--fs-lg);
+  }
+  .ctc-intro {
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+  }
+  .ctc-shop-btn {
+    padding: 0.65rem 1.5rem;
+    font-size: var(--fs-sm);
+  }
+  .ctc-card {
+    padding: var(--sp-5) var(--sp-4);
+  }
+  .ctc-faq-item {
+    padding: var(--sp-4);
+    gap: var(--sp-3);
+  }
+  .ctc-map iframe {
+    height: 280px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ctc-card,
+  .ctc-icon,
+  .ctc-shop-btn,
+  .ctc-card-action .rdf-icon {
+    transition: none;
+  }
+  .ctc-card--link:hover,
+  .ctc-card--link:focus-visible,
+  .ctc-shop-btn:hover,
+  .ctc-card--link:hover .ctc-icon,
+  .ctc-card--link:hover .ctc-card-action .rdf-icon {
+    transform: none;
+  }
+}
+
+/* Email card with several addresses: one row each, centred, and an address
+   that is too long for the card wraps instead of running out of it. */
+.ctc-card--emails .ctc-email-list a {
+  justify-content: center;
+  text-align: center;
+}
+.ctc-email-addr {
+  overflow-wrap: anywhere;
+}

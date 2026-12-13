@@ -1,0 +1,302 @@
+/* Close (X) buttons, app-wide (3 Dec 2026).
+ *
+ * The owner asked for every X to be bigger and easier to spot. Each screen
+ * still styles its own close button; this file only sets a floor on size and,
+ * for pop-ups on a light background, a visible box around the X.
+ *
+ * It loads before the component stylesheets (main.jsx), and admin screens are
+ * lazy-loaded after it, so the sizes use !important on min-width/min-height:
+ * a min-* never shrinks a button that is already bigger, and it beats each
+ * screen's own width/height (including its phone rules) without editing ~50
+ * files. Colours use `:root :is(...)` (one class more than each screen's own
+ * rule), so the screens' :hover rules (same weight, loaded later) still win.
+ */
+
+/* 1. Pop-up and dialog closes on a light background: 42px box, 20px X. */
+:root
+  :is(
+    .ac-modal-close,
+    .al-modal-close,
+    .au-modal-close,
+    .bm-modal-close,
+    .bn-modal-close,
+    .bx-modal-close,
+    .cb-dialog-close,
+    .cm-modal-close,
+    .cp-modal-close,
+    .exp-modal-close,
+    .gst-modal-close,
+    .im-modal-close,
+    .nm-close,
+    .nm-confirm-close,
+    .nt-modal-close,
+    .of-modal-close,
+    .om-modal-close,
+    .pm-modal-close,
+    .pm-confirm-close,
+    .po-modal-close,
+    .pu-modal-close,
+    .rl-modal-close,
+    .rr-modal-close,
+    .rv-confirm-close,
+    .sh-modal-close,
+    .si-modal-close,
+    .sl-confirm-close,
+    .stp-modal-close,
+    .sup-modal-close,
+    .um-modal-close,
+    .vm-close,
+    .vm-confirm-close,
+    .wb-modal-close,
+    .cfd-close,
+    .mo-modal-close,
+    .rrm-close
+  ) {
+  min-width: 42px !important;
+  min-height: 42px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-navy-tint);
+  color: var(--admin-text);
+  line-height: 1;
+}
+
+/* Shop-side pop-ups (customer confirm, My Orders, return request): the same
+   box in the shop's warm colours. */
+:root :is(.cfd-close, .mo-modal-close, .rrm-close) {
+  border-color: var(--color-border);
+  background: var(--color-cream);
+  color: var(--color-text);
+}
+
+/* Closes drawn as a "✕" character rather than an icon. */
+:root
+  :is(
+    .al-modal-close,
+    .bn-modal-close,
+    .nt-modal-close,
+    .sh-modal-close,
+    .rv-confirm-close,
+    .sl-confirm-close,
+    .rl-modal-close,
+    .nm-close,
+    .nm-confirm-close,
+    .rrm-close,
+    .mo-modal-close,
+    .vm-close,
+    .vm-confirm-close
+  ) {
+  font-size: 1.2rem !important;
+  font-weight: 700;
+}
+
+/* Closes on photos or dark overlays, and the shop drawers: 44px, 22px X. */
+:root
+  :is(.lb-close, .rpg-close, .qv-close, .cart-drawer__close, .mbn-sheet__close) {
+  min-width: 44px !important;
+  min-height: 44px !important;
+}
+:root .rpg-close {
+  font-size: 1.5rem !important;
+}
+
+/* Notices, toasts and report banners: 36px, 18px X (colours stay). */
+:root
+  :is(
+    .bx-notice-close,
+    .exp-notice-close,
+    .gst-notice-close,
+    .po-notice-close,
+    .pu-notice-close,
+    .rr-notice-close,
+    .si-notice-close,
+    .stp-note-close,
+    .sup-notice-close,
+    .wb-notice-close,
+    .wl-notice-close,
+    .pdp-review-notice-close,
+    .toast-close,
+    .cb-report__close,
+    .pm-import-report__close,
+    .header-notif-close
+  ) {
+  min-width: 36px !important;
+  min-height: 36px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Touch screens: every screen already asks for 44px tap targets there, so
+   none of the closes above may end up smaller than that. */
+@media (pointer: coarse) {
+  :root
+    :is(
+      .ac-modal-close,
+      .al-modal-close,
+      .au-modal-close,
+      .bm-modal-close,
+      .bn-modal-close,
+      .bx-modal-close,
+      .cb-dialog-close,
+      .cm-modal-close,
+      .cp-modal-close,
+      .exp-modal-close,
+      .gst-modal-close,
+      .im-modal-close,
+      .nm-close,
+      .nm-confirm-close,
+      .nt-modal-close,
+      .of-modal-close,
+      .om-modal-close,
+      .pm-modal-close,
+      .pm-confirm-close,
+      .po-modal-close,
+      .pu-modal-close,
+      .rl-modal-close,
+      .rr-modal-close,
+      .rv-confirm-close,
+      .sh-modal-close,
+      .si-modal-close,
+      .sl-confirm-close,
+      .stp-modal-close,
+      .sup-modal-close,
+      .um-modal-close,
+      .vm-close,
+      .vm-confirm-close,
+      .wb-modal-close,
+      .cfd-close,
+      .mo-modal-close,
+      .rrm-close,
+      .bx-notice-close,
+      .exp-notice-close,
+      .gst-notice-close,
+      .po-notice-close,
+      .pu-notice-close,
+      .rr-notice-close,
+      .si-notice-close,
+      .stp-note-close,
+      .sup-notice-close,
+      .wb-notice-close,
+      .wl-notice-close,
+      .pdp-review-notice-close,
+      .toast-close,
+      .cb-report__close,
+      .pm-import-report__close,
+      .header-notif-close,
+      .acp-close
+    ) {
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+}
+
+/* Icon sizes. The SVG's width/height attributes are only hints, so CSS
+   overrides them on every screen at once. */
+:root
+  :is(
+    .ac-modal-close,
+    .au-modal-close,
+    .bm-modal-close,
+    .bx-modal-close,
+    .cb-dialog-close,
+    .cm-modal-close,
+    .cp-modal-close,
+    .exp-modal-close,
+    .gst-modal-close,
+    .im-modal-close,
+    .of-modal-close,
+    .om-modal-close,
+    .pm-modal-close,
+    .pm-confirm-close,
+    .po-modal-close,
+    .pu-modal-close,
+    .rr-modal-close,
+    .si-modal-close,
+    .stp-modal-close,
+    .sup-modal-close,
+    .um-modal-close,
+    .wb-modal-close,
+    .cfd-close
+  )
+  > svg {
+  width: 20px;
+  height: 20px;
+}
+:root
+  :is(.lb-close, .qv-close, .cart-drawer__close, .mbn-sheet__close)
+  > svg {
+  width: 22px;
+  height: 22px;
+}
+:root
+  :is(
+    .bx-notice-close,
+    .exp-notice-close,
+    .gst-notice-close,
+    .po-notice-close,
+    .pu-notice-close,
+    .rr-notice-close,
+    .si-notice-close,
+    .stp-note-close,
+    .sup-notice-close,
+    .wb-notice-close,
+    .wl-notice-close,
+    .pdp-review-notice-close,
+    .toast-close,
+    .cb-report__close,
+    .pm-import-report__close,
+    .header-notif-close
+  )
+  > svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Small X buttons inside fields and list rows: a slightly larger X, the
+   button itself unchanged so the field keeps its layout. */
+:root
+  :is(
+    .admin-nav-search-clear,
+    .mo-search-clear,
+    .of-pp__clear,
+    .op-clear,
+    .otp-input-clear,
+    .pg-search-clear,
+    .sv-search-clear,
+    .vp-clear,
+    .pt-add-cancel,
+    .im-bulk-remove,
+    .cart-drawer__remove,
+    .recent-remove,
+    .wl-remove-btn,
+    .co-coupon-remove
+  )
+  > svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+/* Tiny X buttons (chips, filter tags, 17-20px boxes) and X-with-words
+   buttons such as "Clear selection": 15px. */
+:root
+  :is(
+    .im-date-clear,
+    .pt-tag-remove,
+    .of-gifts__remove,
+    .prl-leave,
+    .admin-filter-tag,
+    .catalog-sidebar__clear,
+    .cb-btn-clear,
+    .pm-filters-clear,
+    .hna-clear
+  )
+  > svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}

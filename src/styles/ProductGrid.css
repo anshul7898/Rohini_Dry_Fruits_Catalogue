@@ -1,0 +1,1349 @@
+.product-section {
+  /* `main` is a column flex container, where this auto cross-axis margin beats
+     `align-items: stretch` — so without an explicit width the section sizes to
+     its content instead of the viewport, and one horizontally scrolling row
+     inside it would widen the whole document. */
+  width: 100%;
+  max-width: 1760px;
+  margin: 0 auto;
+  /* A short top: the search band above it already gives the space. */
+  padding: 1.4rem clamp(1.5rem, 3vw, 3.5rem) 4rem;
+}
+
+.section-header--catalog {
+  max-width: 820px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.section-eyebrow {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+.section-title {
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: 0.5rem;
+}
+
+.section-subtitle {
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  max-width: 480px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+.catalog-layout {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 1.75rem;
+  align-items: start;
+}
+
+/* Laptops: a slimmer sidebar hands the products another column's worth of
+   room. Below 900px the sidebar becomes a drawer (see further down). */
+@media (max-width: 1200px) {
+  .catalog-layout {
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+}
+
+.catalog-sidebar {
+  /* Tracks the page scroll (sticky, not fixed), so it keeps pace with the
+     product grid rather than sitting frozen at one spot or vanishing off the
+     top the moment the grid outgrows it. Capped to the viewport height below
+     the sticky header and given its own scrollbar, so a filter list taller
+     than the visible area scrolls inside the panel instead of being pinned
+     with its lower groups (Price, Sort) cropped off and unreachable. */
+  position: sticky;
+  top: 96px;
+  max-height: calc(100vh - 96px - 1.5rem);
+  /* dvh tracks the height actually visible on a phone; 100vh is the toolbar-
+     hidden height, which would put the lower filter groups under the toolbar. */
+  max-height: calc(100dvh - 96px - 1.5rem);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+
+.catalog-sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.catalog-sidebar::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: var(--radius-pill);
+}
+
+.catalog-sidebar__card {
+  position: relative;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: var(--sp-4);
+}
+
+/* "x Clear" in the top corner of a filter box that has a choice on. */
+.catalog-sidebar__clear {
+  position: absolute;
+  top: calc(var(--sp-4) - 6px);
+  right: var(--sp-3);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px 3px 7px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-cream);
+  /* #a8621a on this cream was 4.4:1, under the 4.5:1 a small label needs; this is 6.9:1. */
+  color: #7a4510;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.3;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+.catalog-sidebar__clear:hover {
+  background: var(--color-primary-tint);
+  border-color: var(--color-primary-light);
+}
+.catalog-sidebar__clear:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* ── Category showcase ──────────────────────────────────────────────────────
+   The shop's front window: one image tile per product family, photo borrowed
+   from the first product in that family. */
+.cat-showcase {
+  margin-bottom: clamp(1.75rem, 3vw, 2.75rem);
+}
+
+.cat-showcase__head {
+  text-align: center;
+  margin-bottom: 1.35rem;
+}
+
+.cat-showcase__eyebrow {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-gold-text);
+  padding-bottom: 0.55rem;
+  position: relative;
+}
+
+.cat-showcase__eyebrow::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+  width: 64px;
+  height: 2px;
+  background: var(--rule-gold);
+}
+
+.cat-showcase__title {
+  font-size: clamp(1.4rem, 2.6vw, 1.95rem);
+  font-weight: 700;
+  color: var(--color-text);
+  margin-top: 0.55rem;
+  letter-spacing: -0.02em;
+}
+
+.cat-showcase__rail {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(0.7rem, 1.4vw, 1.1rem);
+}
+
+@media (max-width: 1100px) {
+  .cat-showcase__rail {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Image-led tiles: the photo fills the whole tile and the label sits on it,
+   like a shop-window card, rather than a photo with a white caption strip
+   under it. */
+.cat-tile {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  background: var(--color-espresso);
+  border: none;
+  border-radius: var(--radius-lg);
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  box-shadow: var(--shadow-md);
+  transition:
+    transform var(--transition-base),
+    box-shadow var(--transition-base);
+}
+
+.cat-tile:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-feature);
+}
+
+/* Selected family: a gold ring separated from the photo by a cream gap. */
+.cat-tile--active {
+  box-shadow:
+    0 0 0 3px var(--color-cream),
+    0 0 0 5px var(--color-gold),
+    var(--shadow-md);
+}
+
+.cat-tile__media {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  background: var(--color-cream);
+}
+
+.cat-tile__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.55s ease;
+}
+
+
+/* Espresso scrim over the lower part of the photo, deep enough that the white
+   label on it stays legible over any crop. */
+.cat-tile__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(24, 11, 0, 0) 34%,
+    rgba(24, 11, 0, 0.66) 64%,
+    rgba(24, 11, 0, 0.92) 100%
+  );
+  pointer-events: none;
+}
+
+.cat-tile__body {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 0.85rem 0.9rem 0.95rem;
+}
+
+.cat-tile__name {
+  font-family: var(--font-heading);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+
+.cat-tile__count {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.86);
+  font-variant-numeric: tabular-nums;
+}
+
+.cat-tile--active .cat-tile__name {
+  color: #f6e2bd;
+}
+
+/* A small arrow slides in beside the count on hover - the tile is a link. */
+.cat-tile__arrow {
+  color: var(--color-gold);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition:
+    opacity var(--transition-base),
+    transform var(--transition-base);
+}
+
+.cat-tile:hover .cat-tile__arrow {
+  opacity: 1;
+  transform: none;
+}
+
+@media (hover: none) {
+  .cat-tile__arrow {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* First-load placeholders for the shelves (see shelvesPending): a tile is
+   sized by its aspect ratio alone, so the shimmer just fills it. */
+.cat-tile--placeholder {
+  box-shadow: none;
+  cursor: default;
+}
+
+.cat-tile--placeholder > .sk {
+  height: 100%;
+  border-radius: inherit;
+}
+
+/* A rail card: the product card's 4:3 photo and a body about as tall as a
+   card's text, so the rail barely changes height when the real cards land. */
+.sk-card--rail .sk--image {
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 0;
+}
+
+.sk-card--rail .sk-card-body {
+  min-height: 200px;
+}
+
+/* Tiles rise in one after another once the band scrolls into view. */
+.cat-showcase.is-visible .cat-tile {
+  animation: catTileIn 560ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+@keyframes catTileIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Tablet: two rows of three, so a landscape tile keeps the band from pushing
+   the products a whole screen down. Phones (below) go back to portrait. */
+@media (max-width: 1100px) {
+  .cat-tile {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+/* Below tablet the grid becomes a swipeable rail — eight stacked tiles would
+   otherwise bury the products under a screen and a half of category art. */
+@media (max-width: 760px) {
+  .cat-showcase__rail {
+    display: flex;
+    gap: 0.65rem;
+    overflow-x: auto;
+    /* Room on every side for the active tile's ring, which a scroll
+       container would otherwise clip. */
+    padding: 6px 6px 0.6rem;
+    scroll-padding-left: 6px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .cat-showcase__rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cat-tile {
+    flex: 0 0 138px;
+    aspect-ratio: 4 / 5;
+    scroll-snap-align: start;
+  }
+}
+
+/* ── Mobile category strip ── */
+.catalog-quickcats {
+  display: none;
+  gap: 0.45rem;
+  overflow-x: auto;
+  padding: 0 0 0.75rem;
+  margin-bottom: 0.25rem;
+  scrollbar-width: none;
+}
+
+.catalog-quickcats::-webkit-scrollbar {
+  display: none;
+}
+
+.catalog-quickcat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 0.55rem 0.95rem;
+  /* Only ever shown below the 900px breakpoint (touch-first widths) - kept
+     at a real tap-target height rather than letting the font's line-height
+     decide it. */
+  min-height: 44px;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.catalog-quickcat--active {
+  /* --color-primary here only cleared 3.32:1 against the white label text -
+     under the 4.5:1 AA floor for this text size. -dark is the same brand
+     hue, just dark enough to clear it (~4.75:1). */
+  background: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+  color: #fff;
+}
+
+.catalog-quickcat__count {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.catalog-quickcat--active .catalog-quickcat__count {
+  color: #fff;
+}
+
+/* ── Mobile filter toggle ── */
+.catalog-filter-toggle {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  padding: 0.7rem 1.15rem;
+  min-height: 44px;
+  margin-bottom: 1rem;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.catalog-filter-toggle--open,
+.catalog-filter-toggle:hover {
+  background: var(--color-primary-tint);
+  border-color: var(--color-primary-light);
+  color: var(--color-primary-text);
+}
+
+.catalog-filter-toggle__count {
+  background: var(--color-primary-dark);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  border-radius: var(--radius-pill);
+  padding: 1px 7px;
+}
+
+/* A filter panel heading is a label, not a page title — the old 2.1rem serif
+   competed with the product names it was meant to help you find. */
+.catalog-sidebar__card h3 {
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin-bottom: 0.7rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.catalog-sidebar__hint {
+  font-size: 0.78rem;
+  color: #7b6a57;
+  line-height: 1.5;
+  margin-bottom: 0.75rem;
+}
+
+/* The Offers filter: set apart in the combo's plum so it reads as the way to
+   the offers, and its choices below the pills when one kind has several. */
+.catalog-sidebar__card--offers {
+  border-color: #d9bfe0;
+  border-top: 4px solid #6b2d7e;
+  background: linear-gradient(180deg, #fbf5fc 0, #fff 4.5rem);
+}
+
+.catalog-sidebar__card--offers h3 {
+  color: #5e2370;
+  border-bottom-color: #ead7ef;
+}
+
+.catalog-sidebar__card--offers .catalog-sidebar__pill:hover,
+.catalog-sidebar__card--offers .catalog-sidebar__pill--active {
+  background: #f1e4f5;
+  color: #4a1b5a;
+}
+
+.catalog-sidebar__card--offers .catalog-sidebar__pill--active {
+  border-color: #6b2d7e;
+}
+
+.catalog-sidebar__hint--offers {
+  margin: 0.7rem 0 0;
+  color: #5c4a3a;
+}
+
+.catalog-sidebar__chips--offers {
+  margin-top: 0.7rem;
+  padding-top: 0.7rem;
+  border-top: 1px dashed #d9bfe0;
+}
+
+.catalog-sidebar__card--offers .catalog-sidebar__chip:hover,
+.catalog-sidebar__card--offers .catalog-sidebar__chip--active {
+  border-color: #6b2d7e;
+  background: #f1e4f5;
+  color: #4a1b5a;
+}
+
+.catalog-sidebar__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.catalog-sidebar__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.catalog-sidebar__chips--subcategory {
+  max-height: 220px;
+  overflow-y: auto;
+  padding-right: 0.2rem;
+  align-content: flex-start;
+}
+
+.catalog-sidebar__chips--subcategory::-webkit-scrollbar {
+  width: 6px;
+}
+
+.catalog-sidebar__chips--subcategory::-webkit-scrollbar-thumb {
+  background: #dec5a6;
+  border-radius: 999px;
+}
+
+.catalog-sidebar__pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  width: 100%;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--color-text);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.65rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    background var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.catalog-sidebar__pill:hover {
+  background: var(--color-primary-tint);
+  /* #a8621a on the tint is 4.06:1; #7a4510 is 6.7:1 (the same shade holds for the chosen pill and chip). */
+  color: #7a4510;
+}
+
+.catalog-sidebar__pill--active {
+  background: var(--color-primary-tint);
+  border-color: var(--color-primary-light);
+  color: #7a4510;
+  font-weight: 700;
+}
+
+.catalog-sidebar__pill-count {
+  /* color-text-muted is ~4.8:1 on the pill's resting cream background but
+     drops to ~4.46:1 once hovered/active (primary-tint is a touch
+     lighter) - under the 4.5:1 AA floor. This shade holds ~5:1+ on both. */
+  color: #6e5d4c;
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.catalog-sidebar__pill--ghost {
+  width: auto;
+  background: var(--color-white);
+}
+
+.catalog-sidebar__chip {
+  width: auto;
+  max-width: 100%;
+  border: 1px solid var(--color-border);
+  background: var(--color-cream);
+  color: var(--color-text);
+  border-radius: var(--radius-pill);
+  padding: 0.5rem 0.8rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  transition:
+    transform var(--transition-fast),
+    border-color var(--transition-fast),
+    background var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.catalog-sidebar__chip:hover,
+.catalog-sidebar__chip--active {
+  border-color: var(--color-primary);
+  background: var(--color-primary-tint);
+  color: #7a4510;
+  transform: translateY(-1px);
+}
+
+.catalog-price-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+}
+
+.catalog-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0.8rem 0;
+}
+
+.catalog-toggle input {
+  accent-color: var(--color-primary);
+}
+
+.pg-sort-select--full {
+  width: 100%;
+  min-width: 0;
+}
+
+.pg-clear-all-btn--sidebar {
+  width: 100%;
+  justify-content: center;
+}
+
+.catalog-main {
+  min-width: 0;
+}
+
+.catalog-rail {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.catalog-rail__tile {
+  text-align: left;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(252, 245, 235, 0.98));
+  padding: var(--sp-4);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--transition-base),
+    border-color var(--transition-base),
+    box-shadow var(--transition-base);
+}
+
+.catalog-rail__tile:hover,
+.catalog-rail__tile--active {
+  transform: translateY(-3px);
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-hover);
+}
+
+.catalog-rail__emoji {
+  display: block;
+  font-size: 1.3rem;
+  margin-bottom: 0.4rem;
+}
+
+.catalog-rail__title {
+  display: block;
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--color-text);
+}
+
+.catalog-rail__count {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.74rem;
+  color: var(--color-primary-text);
+  font-weight: 600;
+}
+
+.catalog-rail__meta {
+  display: block;
+  margin-top: 0.45rem;
+  font-size: 0.76rem;
+  color: var(--color-text-muted);
+  line-height: 1.45;
+}
+
+.catalog-results-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1rem 0 1rem;
+  /* No scroll-margin-top needed here: base.css already sets a global
+     `scroll-padding-top` on <html> for exactly this (clearing the sticky
+     header on any scrollIntoView). Adding one here stacked on top of it and
+     landed this ~90px further down than intended. */
+}
+
+.catalog-results-head__eyebrow {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--color-gold-text);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-bottom: 0.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.catalog-results-head h3 {
+  font-size: 1.6rem;
+  color: var(--color-text);
+  letter-spacing: -0.02em;
+  position: relative;
+  padding-bottom: 0.55rem;
+}
+
+.catalog-results-head h3::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 52px;
+  height: 2px;
+  background: var(--gradient-gold);
+  border-radius: var(--radius-pill);
+}
+
+.catalog-loading {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--color-text-muted);
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.catalog-load-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.2rem;
+}
+
+.catalog-load-more__btn {
+  border: 1.5px solid var(--color-primary);
+  background: #fff;
+  color: var(--color-primary-text);
+  border-radius: var(--radius-pill);
+  padding: 0.85rem 2rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--transition-base),
+    background var(--transition-base),
+    color var(--transition-base),
+    box-shadow var(--transition-base);
+}
+
+.catalog-load-more__btn:hover {
+  transform: translateY(-2px);
+  /* White on the plain orange is 3.3:1; on the brown fill it is 4.7:1. */
+  background: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+  color: #fff;
+  box-shadow: var(--shadow-hover);
+}
+
+.category-pills {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.category-pill {
+  background: var(--color-white);
+  border: 1.5px solid var(--color-border);
+  color: var(--color-text);
+  border-radius: var(--radius-pill);
+  padding: 0.4rem 1.1rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.category-pill:hover,
+.category-pill.active {
+  background: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+  color: var(--color-white);
+}
+
+/* ─── Brand filter row ─── */
+.brand-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
+  padding: 0.6rem 1rem;
+  background: var(--color-cream);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  width: fit-content;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.brand-filter-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-primary-text);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.brand-pills {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--color-white);
+  border: 1.5px solid var(--color-border);
+  color: var(--color-text);
+  border-radius: var(--radius-pill);
+  padding: 0.3rem 0.9rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+.brand-pill:hover,
+.brand-pill.active {
+  background: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+  color: var(--color-white);
+}
+.brand-pill-logo {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  object-fit: contain;
+}
+
+
+/* Column count follows the space beside the sidebar, not the window: cards
+   never drop below ~250px, so a 1024px laptop gets two roomy columns instead
+   of three squeezed ones, a desktop three, and a wide monitor four. Phones
+   and tablets set their own explicit two-up below. */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: var(--sp-6);
+}
+
+@media (max-width: 900px) {
+  .catalog-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .catalog-sidebar {
+    /* Below the breakpoint this renders as an inline drawer within the page
+       flow, not a viewport-pinned panel, so the sticky cap/scroll from the
+       base rule would just clip it — reset both. */
+    position: static;
+    max-height: none;
+    overflow-y: visible;
+  }
+
+  .catalog-filter-toggle {
+    display: inline-flex;
+  }
+
+  .catalog-quickcats {
+    display: flex;
+  }
+
+  /* Collapsed by default here: the filter stack is taller than the viewport,
+     so leaving it open would hide every product below the fold. */
+  .catalog-sidebar:not(.catalog-sidebar--open) {
+    display: none;
+  }
+
+  .catalog-rail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .product-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .catalog-results-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .catalog-rail {
+    grid-template-columns: 1fr;
+  }
+
+  /* Stays two-up on phones. A single column put one product per screenful,
+     so browsing a 100+ item catalogue meant scrolling past one card at a
+     time with nothing to compare against - two-up is what every shopper is
+     used to on mobile and roughly halves the distance to the product they
+     came for. */
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-3);
+  }
+}
+
+/* ── Search bar ────────────────────────────────────────────── */
+.pg-search-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  /* Full width of the product section, so the bar lines up with the
+     sidebar's left edge and the grid's right edge on any window size. */
+  width: 100%;
+  margin: 0 auto 24px;
+  background: var(--color-white);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  transition:
+    border-color var(--transition-base),
+    box-shadow var(--transition-base);
+}
+
+.pg-search-bar:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+  /* Not box-shadow: this bar has overflow:hidden (to clip its own rounded
+     corners), which also clips any box-shadow before it can ever paint -
+     outline is drawn outside the overflow-clip region regardless, so it's
+     the only one of the two that will actually be visible here. */
+  outline: 3px solid rgba(198, 124, 38, 0.55);
+  outline-offset: 2px;
+}
+.pg-search-icon {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px 0 20px;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+.pg-search-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  padding: 18px 0;
+  font-size: 1.05rem;
+  font-family: inherit;
+  color: var(--color-text);
+  background: transparent;
+}
+.pg-search-clear {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0 14px;
+  font-size: 0.95rem;
+  color: var(--color-text-muted);
+  line-height: 1;
+  transition: color var(--transition-fast);
+}
+.pg-search-clear:hover {
+  color: var(--color-primary-text);
+}
+
+/* ── Filter row ────────────────────────────────────────────── */
+.pg-filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 10px;
+  width: fit-content;
+  max-width: 860px;
+  margin: 0 auto 20px;
+  padding: 9px 20px;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-sm);
+}
+.pg-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.pg-filter-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.pg-price-range {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.pg-price-input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-size: 1.05rem;
+  font-family: inherit;
+  color: var(--color-text);
+  background: var(--color-cream);
+  transition:
+    border-color var(--transition-fast),
+    background var(--transition-fast);
+}
+.pg-price-input:focus {
+  border-color: var(--color-primary);
+  background: var(--color-white);
+}
+.pg-price-sep {
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+  flex-shrink: 0;
+}
+.pg-filter-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--color-border);
+  flex-shrink: 0;
+}
+.pg-filter-toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.pg-filter-toggle::before {
+  display: none;
+}
+.pg-toggle-inner {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.pg-toggle-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+.pg-filter-toggle input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.pg-sort-select {
+  padding: 5px 28px 5px 10px;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-size: 0.82rem;
+  font-family: inherit;
+  color: var(--color-text);
+  background: var(--color-cream)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23c67c26'/%3E%3C/svg%3E")
+    no-repeat right 10px center;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+.pg-sort-select:focus {
+  border-color: var(--color-primary);
+  background-color: var(--color-white);
+}
+.pg-clear-all-btn {
+  display: flex;
+  align-self: center;
+  padding: 5px 12px;
+  background: #fdecea;
+  border: 1.5px solid #f5c6c6;
+  color: var(--color-danger);
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition:
+    background var(--transition-fast),
+    box-shadow var(--transition-fast);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.pg-clear-all-btn:hover {
+  background: #f5c6c6;
+  /* The red on this pink hover fill was 3.56:1; this deeper red is 5.4:1. */
+  color: #9b2c20;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ── Results count ─────────────────────────────────────────── */
+.pg-results-count {
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+  margin-bottom: 16px;
+  text-align: right;
+}
+
+/* ── No results ────────────────────────────────────────────── */
+.pg-no-results {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 60px 20px;
+  color: var(--color-text-muted);
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+}
+.pg-no-results-icon {
+  display: inline-flex;
+  color: var(--color-primary-light);
+}
+.pg-no-results p {
+  font-size: 1rem;
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .product-section {
+    padding: 1.2rem 1rem 3rem;
+  }
+
+  .pg-search-bar {
+    max-width: 100%;
+    margin-bottom: 12px;
+  }
+
+  .pg-filter-row {
+    max-width: 100%;
+    border-radius: 16px;
+    padding: 10px 12px;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  .pg-filter-divider {
+    display: none;
+  }
+
+  .pg-filter-group {
+    flex-wrap: wrap;
+  }
+
+  .pg-results-count {
+    text-align: left;
+    margin: 2px 4px 12px;
+  }
+
+  /* Below 44x44px on mobile: the category/subcategory pills are full-width
+     already but only ~36-42px tall, the sort dropdown is 28px tall, and
+     the "Show Categories" toggle label has no vertical padding at all. */
+  .catalog-sidebar__pill {
+    padding: 0.95rem 0.8rem;
+  }
+
+  .pg-sort-select {
+    padding-top: 13px;
+    padding-bottom: 13px;
+  }
+
+  .catalog-toggle {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 560px) {
+  .pg-sort-select {
+    min-width: 136px;
+  }
+
+  .pg-toggle-label {
+    font-size: 0.78rem;
+  }
+
+  .product-section {
+    padding: 1rem 0.9rem 2.2rem;
+  }
+
+  .catalog-results-head h3 {
+    font-size: 1.25rem;
+  }
+
+  .pg-no-results {
+    padding: 2.5rem 1rem;
+  }
+}
+
+/* iOS zooms the page in when a focused control's text is under 16px and does
+   not zoom back out, so opening this dropdown on an iPhone left the catalogue
+   scaled up. 16px is the threshold, not a design preference. */
+@media (max-width: 1024px) {
+  .pg-sort-select {
+    font-size: 16px;
+    padding: 6px 30px 6px 12px;
+  }
+}
+
+/* Catalogue failed to load — distinct from a search that matched nothing. */
+.pg-load-error p {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+/* "No results for “almnd”. Showing results for almonds." */
+.pg-did-you-mean {
+  margin: 0 0 var(--sp-4, 1rem);
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm, 8px);
+  background: var(--color-primary-tint, #f6e8d3);
+  border: 1px solid var(--color-primary-light, #e3b97f);
+  color: var(--color-text, #2b1d0e);
+  font-size: 0.95rem;
+}
+.pg-did-you-mean-link {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: var(--color-primary-text, #8a5513);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* A category's own banner and intro above its products (3 Dec 2026). */
+.pg-cat-intro {
+  margin: 0 0 1.2rem;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fffaf1;
+  border: 1px solid #ecd9b8;
+}
+.pg-cat-intro__banner {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 1;
+  object-fit: cover;
+  background: #f4efe6;
+}
+.pg-cat-intro__text {
+  margin: 0;
+  padding: 0.9rem 1.1rem;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: #3d2f20;
+  white-space: pre-line;
+}
+@media (max-width: 640px) {
+  .pg-cat-intro__banner {
+    aspect-ratio: 5 / 2;
+  }
+}

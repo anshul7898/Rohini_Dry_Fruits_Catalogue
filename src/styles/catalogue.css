@@ -1,0 +1,251 @@
+/* Catalogue-only additions. Everything else is the shop website's own
+   stylesheets, copied unchanged, so the two sites look the same. Uses the
+   shop's tokens (index.css). */
+
+/* Without JavaScript nothing waits for a script to show it. */
+html:not(.js) .reveal {
+  opacity: 1;
+  transform: none;
+}
+html:not(.js) .rdf-photo {
+  opacity: 1;
+  animation: none;
+}
+
+/* Links styled as the shop's buttons: no underline, inherit the button look. */
+a.header-brand,
+a.header-cart-btn,
+a.header-login-btn,
+a.nav-link,
+a.header-catalog-card,
+a.header-drawer__item,
+a.footer-link-btn,
+a.cat-tile,
+a.catalog-sidebar__pill,
+a.catalog-quickcat,
+a.product-btn,
+a.hero-btn-outline,
+a.home-btn,
+a.abt-btn,
+a.abt-range-card,
+a.abt-back-btn,
+a.ctc-back-btn,
+a.legal-back-btn,
+a.pdp-breadcrumb-link,
+a.pdp-tag-chip,
+a.mbn-tab,
+a.mbn-cat,
+a.pg-clear-all-btn {
+  text-decoration: none;
+}
+
+/* The header's Search pill sits where the cart was. */
+.header-actions .header-cart-btn .rdf-icon {
+  flex: 0 0 auto;
+}
+
+/* Card button: "View details" in place of Add to cart. */
+.product-btn--view {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+}
+
+/* Products and category pages: heading and breadcrumb over the list. */
+.product-section--page {
+  padding-top: var(--sp-6);
+}
+.cat-page-intro {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.cat-page-intro .pdp-breadcrumb {
+  flex-wrap: wrap;
+  margin-bottom: var(--sp-4);
+}
+.cat-page-intro__crumb {
+  display: inline-flex;
+  align-items: center;
+}
+.cat-page-intro .section-header {
+  margin-bottom: var(--sp-5);
+}
+.home-search--page {
+  margin: 0 auto var(--sp-6);
+  scroll-margin-top: calc(var(--header-height) + var(--sp-6));
+}
+
+/* "Prices are indicative" line under the list. */
+.cat-price-note,
+.pdp-catalogue-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  margin: var(--sp-6) 0 0;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+.cat-price-note .rdf-icon,
+.pdp-catalogue-note .rdf-icon {
+  flex: 0 0 auto;
+  margin-top: 0.15em;
+  color: var(--color-gold-text);
+}
+.pdp-catalogue-note {
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-4);
+  border-top: 1px dashed var(--color-border);
+}
+
+/* Product page: price label, highlights, specifications, nutrition note. */
+.pdp-price-for {
+  align-self: center;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+.pdp-price--ask {
+  font-size: 1.4rem;
+}
+.pdp-highlights {
+  list-style: none;
+  margin: 0 0 var(--sp-5);
+  padding: 0;
+  display: grid;
+  gap: var(--sp-2);
+}
+.pdp-highlights li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--color-text);
+}
+.pdp-highlights .rdf-icon {
+  flex: 0 0 auto;
+  margin-top: 0.15em;
+  color: var(--color-success);
+}
+.pdp-spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 var(--sp-5);
+  font-size: 0.92rem;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.pdp-spec-table th,
+.pdp-spec-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid var(--color-border);
+}
+.pdp-spec-table tr:last-child th,
+.pdp-spec-table tr:last-child td {
+  border-bottom: 0;
+}
+.pdp-spec-table th {
+  width: 38%;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  background: var(--color-cream);
+}
+.pdp-spec-table td {
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+.pdp-desc-block .pdp-description {
+  margin: 0 0 var(--sp-5);
+}
+.pdp-nutrition-note {
+  margin: var(--sp-3) 0 0;
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+/* "Available at our shop": WhatsApp and Call. */
+.pdp-ask-box {
+  margin-bottom: var(--sp-5);
+}
+.pdp-ask-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin-top: var(--sp-3);
+}
+.pdp-ask-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0 1.15rem;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--color-primary);
+  background: var(--color-white);
+  color: var(--color-primary-text);
+  font-weight: 700;
+  font-size: 0.92rem;
+  text-decoration: none;
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+.pdp-ask-btn:hover {
+  background: var(--color-primary-tint);
+}
+.pdp-ask-btn--wa {
+  background: #1f8f4e;
+  border-color: #1f8f4e;
+  color: #fff;
+}
+.pdp-ask-btn--wa:hover {
+  background: #17723e;
+  border-color: #17723e;
+}
+.pdp-ask-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Not-found page. */
+.nf-page {
+  max-width: 640px;
+  margin: var(--sp-8) auto;
+}
+.nf-title {
+  font-family: var(--font-heading);
+  font-size: var(--fs-2xl);
+  margin: 0 0 var(--sp-3);
+  color: var(--color-text);
+}
+.nf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-5);
+}
+
+/* The catalogue has eight families, not the shop's six: one row of eight on
+   desktop and two rows of four on tablet, so no row is left half empty. */
+@media (min-width: 761px) {
+  .cat-showcase__rail {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1101px) {
+  .cat-showcase__rail {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,139 @@
+.prail {
+  margin-bottom: clamp(2rem, 3.5vw, 3rem);
+}
+
+.prail__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.1rem;
+}
+
+.prail__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-gold-text);
+}
+
+.prail__eyebrow::before {
+  content: '';
+  width: 22px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--gradient-gold);
+}
+
+.prail__title {
+  margin-top: 0.35rem;
+  font-size: clamp(1.4rem, 2.6vw, 1.95rem);
+  font-weight: 700;
+  color: var(--color-text);
+  letter-spacing: -0.02em;
+}
+
+.prail__subtitle {
+  margin-top: 0.25rem;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.prail__arrows {
+  display: flex;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.prail__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  background: var(--color-white);
+  color: var(--color-primary-text);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    transform var(--transition-fast),
+    opacity var(--transition-fast);
+}
+
+.prail__arrow:hover:not(:disabled) {
+  background: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.prail__arrow:disabled {
+  opacity: 0.4;
+  cursor: default;
+  box-shadow: none;
+}
+
+/* Edge fades show there is more to scroll to; each end's fade drops away
+   once that end is reached. */
+.prail__viewport {
+  --fade-start: 0px;
+  --fade-end: 0px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent 100%);
+}
+
+.prail__viewport--fade-start {
+  --fade-start: 48px;
+}
+
+.prail__viewport--fade-end {
+  --fade-end: 48px;
+}
+
+.prail__track {
+  display: flex;
+  gap: 1.1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 2px;
+  padding: 0.4rem 2px 1.3rem;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.prail__track::-webkit-scrollbar {
+  display: none;
+}
+
+.prail__item {
+  flex: 0 0 clamp(236px, 22vw, 290px);
+  scroll-snap-align: start;
+  display: flex;
+}
+
+.prail__item > * {
+  flex: 1;
+}
+
+@media (max-width: 760px) {
+  .prail__arrows {
+    display: none;
+  }
+
+  .prail__item {
+    flex-basis: 64%;
+  }
+
+  .prail__track {
+    gap: 0.75rem;
+  }
+}

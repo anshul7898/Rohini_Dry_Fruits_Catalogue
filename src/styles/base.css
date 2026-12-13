@@ -1,0 +1,221 @@
+/* ── Global base layer ──────────────────────────────────────────────────────
+   Cross-cutting polish that applies to every screen, storefront and admin.
+   Kept separate from index.css so that file stays a pure token declaration.
+
+   Everything here is deliberately non-structural: no layout, no sizing, no
+   component rules. It only touches rendering quality (text smoothing), the
+   things browsers style badly by default (scrollbars, selection, focus), and
+   motion preferences. That keeps it safe to load ahead of ~50 component
+   stylesheets without any of them needing to know it exists.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/* ── Text rendering ──
+   The brand faces (Playfair Display, Inter) are drawn thin; without
+   antialiasing hints they render noticeably heavier and muddier on macOS. */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  /* Contextual alternates + kerning: Inter's defaults leave loose pairs in
+     headings at large sizes. */
+  font-feature-settings: 'kern' 1, 'liga' 1, 'calt' 1;
+}
+
+/* iPhone Safari enlarges all text when the phone is turned sideways, and
+   Android browsers do the same in some reading modes; keep the sizes the
+   stylesheets set. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* ── Form fields on iPhone and iPad ──
+   iOS zooms the whole page in when a field whose text is smaller than 16px
+   is tapped, and stays zoomed after, so the page has to be pinched back.
+   Many fields here (admin search boxes and filters especially) use 14-15px.
+   Only iOS does this, and only iOS WebKit understands -webkit-touch-callout,
+   so every other device keeps the sizes as designed. */
+@supports (-webkit-touch-callout: none) {
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='button'], [type='submit'], [type='reset']),
+  select,
+  textarea {
+    font-size: max(16px, 1em) !important;
+  }
+}
+
+/* ── Drop-down arrows ──
+   A browser draws a select's arrow hard against the right border. Every
+   single-choice select gets one chevron drawn a little in from the edge, with
+   room kept for it so the text never runs underneath. The two pill-shaped
+   selects (status badge, shop sort) draw their own and are left as they are.
+   !important because many screens set `background:` or `padding:` on their
+   selects, and either would otherwise wipe the arrow or let text overlap it. */
+select:not([multiple], [size], .om-status-select, .pg-sort-select) {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7f95' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 0.8rem center !important;
+  background-size: 0.85rem 0.85rem !important;
+  padding-right: 2.2rem !important;
+  text-overflow: ellipsis;
+}
+select:not([multiple], [size], .om-status-select, .pg-sort-select):disabled {
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b4c0cc' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important;
+}
+
+/* Headings read tighter and more deliberate with negative tracking at size —
+   the default spacing looks airy and unset on a serif display face. */
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+}
+
+/* ── Numerals ──
+   Prices, quantities, order totals and table figures must use tabular
+   (fixed-width) digits, otherwise columns of numbers visibly jitter as
+   values change and right-aligned currency never lines up. */
+.product-price,
+.admin-stat-value,
+[class*='-price'],
+[class*='-total'],
+[class*='-amount'],
+[class*='-count'],
+td[class*='num'],
+td[class*='amount'],
+td[class*='price'] {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+/* ── Selection ── */
+::selection {
+  background: rgba(198, 124, 38, 0.24);
+  color: var(--color-text);
+}
+
+/* ── Focus ──
+   A single, consistent, clearly visible ring. :focus-visible (not :focus) so
+   it appears for keyboard users without ringing every mouse click. The
+   `:where()` wrapper keeps specificity at zero, so any component that wants
+   its own focus treatment still wins without needing !important. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Admin surfaces are navy-led, so the warm ring would clash there. */
+:where(.admin-panel) :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline-color: var(--admin-navy-light);
+}
+
+/* ── Scrollbars ──
+   Default chrome scrollbars are visually loud against the warm cream page.
+   Firefox gets the standard properties, WebKit the vendor pseudo-elements. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(160, 130, 95, 0.42) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(160, 130, 95, 0.38);
+  border-radius: var(--radius-pill);
+  /* Transparent border + background-clip insets the thumb so it reads as a
+     floating pill rather than a full-bleed bar. */
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(160, 130, 95, 0.62);
+  background-clip: content-box;
+}
+
+/* ── Media defaults ──
+   Stops an oversized product photo from blowing out its grid column before
+   any component CSS has had a chance to constrain it. */
+img,
+svg,
+video {
+  max-width: 100%;
+}
+
+/* ── Smooth in-page scrolling ──
+   Category jumps and "back to top" both scroll the window; without this they
+   teleport. Offset so a target never lands underneath the sticky header. */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-height) + var(--sp-4));
+}
+
+/* ── Scroll reveal ──
+   Sections rise into place the first time they enter the viewport (see
+   components/Reveal.jsx, which adds .is-visible once and then stops
+   observing). --reveal-delay staggers siblings in a row. */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 700ms var(--ease-out),
+    transform 700ms var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Floating corner buttons (WhatsApp, back to top) sit above every overlay by
+   z-index, so on a phone they landed on top of a drawer's or dialog's own
+   bottom buttons. useModalBehavior marks <body> while any overlay is open;
+   the :has() check covers dialogs that do not use it (cancel and return in
+   My Orders, confirm prompts, review forms). The cart drawer and the bottom
+   nav's sheets stay in the page while closed, inside an aria-hidden wrapper,
+   so dialogs in one of those do not count. */
+body[data-modal-depth] .wa-float,
+body[data-modal-depth] .stt-btn,
+body:has([aria-modal='true']:not([aria-hidden='true'] *)) .wa-float,
+body:has([aria-modal='true']:not([aria-hidden='true'] *)) .stt-btn {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.85);
+}
+
+/* ── Reduced motion ──
+   The storefront leans on entrance animations (hero slides, fade-ups, the
+   announcement marquee). Respect the OS setting rather than forcing them on
+   people who get motion sick. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,369 @@
+/* ── Storefront effects ─────────────────────────────────────────────────────
+   Decorative motion layered over the component styles: the reading-progress
+   line, the hero's gold headline, the glint on buttons, the pointer glow on
+   review cards (hooks/usePointerEffects.js), product photos fading in, and the
+   two moments that answer a customer: saving to the wishlist and placing an
+   order (utils/flourish.js). Nothing is drawn over a photo.
+   Loaded after App.css. Nothing here changes layout, and every effect is off
+   for anyone who asked their device for reduced motion. */
+
+/* ── Reading progress ──
+   A gold line across the very top that fills as the page scrolls. Driven by
+   the scroll position itself (no script); browsers without scroll-driven
+   animations simply do not show it. */
+.scroll-progress {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 101;
+  pointer-events: none;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, var(--color-primary-light), var(--color-gold) 55%, #f3d38c);
+  box-shadow: 0 0 10px rgba(216, 169, 74, 0.55);
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    display: block;
+    animation: scrollProgressFill linear both;
+    animation-duration: auto;
+    animation-timeline: scroll(root block);
+  }
+}
+
+@keyframes scrollProgressFill {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ── Hero headline ──
+   "Delivered Fresh" in gold, with a slow light sweep across the letters. The
+   shadow moves to a drop-shadow filter: a text-shadow would paint over the
+   gold fill. */
+.hero h2 .hero-accent {
+  display: inline-block;
+  color: #f0cd7d;
+  background: linear-gradient(
+    100deg,
+    #f0cd7d 0%,
+    #e8c169 32%,
+    #fff3d2 47%,
+    #e8c169 62%,
+    #f0cd7d 100%
+  );
+  background-size: 260% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4)) drop-shadow(0 8px 20px rgba(0, 0, 0, 0.25));
+  animation: heroAccentSheen 7s ease-in-out 1.2s infinite;
+}
+
+@keyframes heroAccentSheen {
+  0%,
+  100% {
+    background-position: 100% 0;
+  }
+  50% {
+    background-position: 0% 0;
+  }
+}
+
+/* ── Buttons ──
+   The hero's "Shop Now" gloss sweep, carried to the other main actions: Add
+   to cart on cards, in Quick View and the gold story button. */
+.product-btn,
+.qv-add,
+.home-btn--gold {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.product-btn::after,
+.qv-add::after,
+.home-btn--gold::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 45%;
+  z-index: -1;
+  background: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 244, 222, 0.55) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-18deg);
+  pointer-events: none;
+}
+
+.product-btn:hover:not(:disabled)::after,
+.qv-add:hover:not(:disabled)::after,
+.home-btn--gold:hover::after {
+  left: 130%;
+  transition: left 0.6s ease;
+}
+
+/* A small press on tap or click, so a phone tap feels answered. */
+.product-btn:active:not(:disabled),
+.qv-add:active:not(:disabled),
+.hero-btn:active,
+.hero-btn-outline:active {
+  transform: scale(0.97);
+}
+
+/* ── Spotlight ──
+   Review cards and the heritage figures glow faintly under the pointer. */
+.home-story__stat {
+  position: relative;
+}
+
+.home-review::after,
+.home-story__stat::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    240px circle at var(--px, 50%) var(--py, 50%),
+    rgba(216, 169, 74, 0.13) 0%,
+    rgba(216, 169, 74, 0) 70%
+  );
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.home-story__stat::after {
+  background: radial-gradient(
+    220px circle at var(--px, 50%) var(--py, 50%),
+    rgba(232, 193, 105, 0.2) 0%,
+    rgba(232, 193, 105, 0) 70%
+  );
+}
+
+.home-review[data-pointer]::after,
+.home-story__stat[data-pointer]::after {
+  opacity: 1;
+}
+
+/* ── Photos ──
+   Product photos (about 200 KB each) arrive after the card around them.
+   Instead of popping in they fade up from the frame's warm backdrop once
+   loaded (utils/productImage.js revealProductImage marks them). A photo whose
+   load is somehow missed is shown anyway after 3 s. */
+.rdf-photo:not(.is-loaded) {
+  opacity: 0;
+  animation: rdfPhotoShow 1ms linear 3s forwards;
+}
+
+.rdf-photo.is-loaded {
+  animation: rdfPhotoIn 480ms var(--ease-out) both;
+}
+
+@keyframes rdfPhotoIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rdfPhotoShow {
+  to {
+    opacity: 1;
+  }
+}
+
+/* ── Saved to the wishlist ──
+   The heart pops (utils/flourish.js heartBurst) while eight seeds in the
+   shop's colours scatter from it and a gold ring opens behind. Drawn above
+   the page at the heart's position, so the card never moves. */
+.rdf-heart-burst,
+.rdf-produce-burst {
+  position: fixed;
+  z-index: 2000;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.rdf-heart-burst::before {
+  content: '';
+  position: absolute;
+  left: -18px;
+  top: -18px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--color-gold);
+  animation: rdfBurstRing 600ms var(--ease-out) forwards;
+}
+
+.rdf-heart-burst i {
+  position: absolute;
+  left: -3.5px;
+  top: -5px;
+  width: 7px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-gold);
+  box-shadow: 0 1px 2px rgba(40, 25, 10, 0.25);
+  opacity: 0;
+  animation: rdfBurstSeed 700ms var(--ease-out) forwards;
+}
+
+.rdf-heart-burst i:nth-child(3n + 2) {
+  background: var(--color-primary);
+}
+
+.rdf-heart-burst i:nth-child(3n) {
+  background: #8fae3e;
+}
+
+@keyframes rdfBurstRing {
+  from {
+    transform: scale(0.5);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+/* Out from the heart's edge to about 42px, fully shown for most of the way. */
+@keyframes rdfBurstSeed {
+  0% {
+    transform: rotate(var(--a)) translateY(-16px) scale(0.5);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--a)) translateY(-42px) scale(1);
+    opacity: 0;
+  }
+}
+
+/* ── Order placed ──
+   A handful of the shop's own produce tumbles out of the success badge
+   (utils/flourish.js produceBurst moves each piece): almonds, cashews,
+   pistachios, raisins, saffron threads and gold flecks, behind a gold ring
+   that opens once. */
+.rdf-produce-burst__ring {
+  position: absolute;
+  left: -46px;
+  top: -46px;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  border: 3px solid var(--color-gold);
+  opacity: 0;
+  animation: rdfProduceRing 900ms var(--ease-out) 120ms forwards;
+}
+
+@keyframes rdfProduceRing {
+  from {
+    transform: scale(0.7);
+    opacity: 0.85;
+  }
+  to {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+.rdf-piece {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+}
+
+/* Almond: a pointed oval in its brown skin. */
+.rdf-piece--almond {
+  width: 11px;
+  height: 17px;
+  margin: -8px 0 0 -5px;
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background: linear-gradient(160deg, #d9a56b, #a86a33);
+}
+
+/* Cashew: a pale, fat crescent. */
+.rdf-piece--cashew {
+  width: 15px;
+  height: 15px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  border: 5px solid #f0d5a8;
+  border-right-color: transparent;
+}
+
+/* Pistachio: the green kernel showing in its cream shell. */
+.rdf-piece--pistachio {
+  width: 10px;
+  height: 14px;
+  margin: -7px 0 0 -5px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 55%, #8fae3e 0 45%, #eadfc4 47% 100%);
+}
+
+/* Raisin: a small, dark, uneven drop. */
+.rdf-piece--raisin {
+  width: 8px;
+  height: 7px;
+  margin: -3px 0 0 -4px;
+  border-radius: 45% 55% 50% 50% / 55% 50% 50% 45%;
+  background: #5b2b3c;
+}
+
+/* Saffron: one red-orange thread. */
+.rdf-piece--saffron {
+  width: 3px;
+  height: 14px;
+  margin: -7px 0 0 -1px;
+  border-radius: 2px;
+  background: linear-gradient(#f07a2b, #c43d12);
+}
+
+/* A gold fleck, the shop's ornament colour. */
+.rdf-piece--gold {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 1px;
+  background: var(--color-gold);
+}
+
+/* ── Reduced motion ──
+   base.css already shortens every animation to nothing; these are hidden or
+   held still outright, so nothing is left mid-way. */
+@media (prefers-reduced-motion: reduce) {
+  .hero h2 .hero-accent {
+    animation: none;
+  }
+
+  .product-btn::after,
+  .qv-add::after,
+  .home-btn--gold::after,
+  .rdf-heart-burst,
+  .rdf-produce-burst {
+    display: none;
+  }
+}

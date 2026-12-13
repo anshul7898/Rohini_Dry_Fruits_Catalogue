@@ -1,0 +1,328 @@
+/* ── Fonts ──────────────────────────────────────────────────────────────────
+   Inter and Playfair Display, served from this site (public/fonts, SIL Open
+   Font License, see the LICENSE_*_OFL.txt files there) instead of Google
+   Fonts: its stylesheet blocked the first paint until a separate connection
+   to fonts.googleapis.com had answered, and the fonts then came from a third
+   host. These are the files Google serves for these weights (Inter v20,
+   Playfair Display v40), Latin and Latin Extended (the ₹ sign is in Latin
+   Extended); a browser fetches a file only once text needs it. The version
+   is in the file name so a newer font gets a new name (customHttp.yml lets
+   browsers keep .woff2 files for a year). */
+/* The rupee sign alone: every price has one, and it is the only Latin
+   Extended character most pages use, so it gets its own 1.2 KB file (cut
+   from the one below with fontTools; Inter's licence names no reserved font
+   name) instead of the browser fetching all 85 KB of Latin Extended. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('/fonts/inter-rupee-v20.woff2') format('woff2');
+  unicode-range: U+20B9;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('/fonts/inter-latin-ext-v20.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20B8, U+20BA-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('/fonts/inter-latin-v20.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: normal;
+  font-weight: 500 900;
+  font-display: swap;
+  src: url('/fonts/playfair-display-latin-ext-v40.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: normal;
+  font-weight: 500 900;
+  font-display: swap;
+  src: url('/fonts/playfair-display-latin-v40.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ── Design tokens ──────────────────────────────────────────────────────────
+   Shared across the storefront. Existing hardcoded brand hex values (#c67c26
+   etc.) don't need to be hunted down and replaced — these tokens are for new
+   and refined styles going forward, so every page pulls from one palette
+   instead of each inventing its own shadow/radius/spacing values. */
+:root {
+  /* Colors */
+  --color-primary: #c67c26;
+  --color-primary-dark: #a8621a;
+  /* Text-only brown: the token above reads 4.74:1 on white but only 4.41:1 on
+     the cream and 4.07:1 on the tint, under the 4.5:1 small text needs. Use this
+     one for any brown TEXT (5.9 white, 5.5 cream, 5.1 tint); the token above
+     stays for fills, borders and rings. */
+  --color-primary-text: #955415;
+  /* A fill one step deeper than --color-primary-dark, for a hover on a button that already rests on it (6.5:1 with white). */
+  --color-primary-deep: #8a4f12;
+  --color-primary-light: #e0a15c;
+  --color-primary-tint: #f7ecdd;
+  --color-secondary: #1a3a5c;
+  --color-cream: #faf6f0;
+  --color-text: #2a2118;
+  --color-text-muted: #7a6a58;
+  /* Muted text that sits on the tint: #7a6a58 is 4.44:1 there, under 4.5:1. This is 5.6. */
+  --color-text-muted-on-tint: #6b5b49;
+  --color-border: #ecdfd0;
+  --color-success: #1a7a3c;
+  --color-danger: #c0392b;
+  --color-white: #ffffff;
+
+  /* Warm neutrals for everything that is not the main text: secondary
+     labels, captions, inactive marks and neutral chips. Several pages used
+     cool greys for these (#555, #6b7280, #ddd, #f1f5f9), which read as a
+     different material against the cream page. Both inks clear AA on white
+     and on the cream (ink-2 9.6:1, ink-3 6.1:1 on white). */
+  --color-ink-2: #4f4335;
+  --color-ink-3: #6e5f4e;
+  --color-line-strong: #d6c8b6;
+  --color-fill: #f3ece2;
+
+  /* Status surfaces for the shop: one tint, ink and edge per meaning, the
+     same four the admin panel uses (--adm-*), so "paid" and "failed" look
+     the same on both sides of the counter. */
+  --color-success-bg: #e8f6ed;
+  --color-success-ink: #14622c;
+  --color-success-line: #bfe3cb;
+  --color-warning-bg: #fff6e6;
+  --color-warning-ink: #8a5a12;
+  --color-warning-line: #f0d9ac;
+  --color-danger-bg: #fdeeec;
+  --color-danger-ink: #a93226;
+  --color-danger-line: #f3c6c0;
+  --color-info-bg: #eef3f9;
+  --color-info-ink: #1a3a5c;
+  --color-info-line: #cfdeee;
+
+  /* Control heights. Inputs and buttons that sit in one row should share
+     one of these rather than each arrive at a height from its padding. */
+  --control-h-sm: 40px;
+  --control-h: 44px;
+  --control-h-lg: 52px;
+
+  /* Espresso + gold. The amber primary carries actions; these two carry
+     *richness* — espresso for dark feature bands and headings, gold strictly
+     for ornament (hairlines, premium marks, rating stars). Gold is never used
+     for an action, so it can never be mistaken for a button. */
+  --color-espresso: #2a1a0c;
+  --color-gold: #d8a94a;
+  --color-gold-deep: #a9781c;
+  /* Text-only gold: #a9781c reads 3.9:1 on white, 3.6 on cream. This is 5.7 and
+     5.3, 4.9 on the tint. Ornament keeps the two golds above. */
+  --color-gold-text: #85600f;
+
+  /* Storefront header height. Kept in one place so any page anchoring to
+     "below the header" (a min-height calc, a scroll offset) stays correct
+     if the header's height ever changes again. */
+  --header-height: 72px;
+
+  /* Typography */
+  --font-heading: 'Playfair Display', Georgia, serif;
+  --font-body: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-md: 1.125rem;
+  --fs-lg: 1.375rem;
+  --fs-xl: 1.75rem;
+  --fs-2xl: 2.25rem;
+  --fs-3xl: 3rem;
+
+  /* Spacing scale */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-8: 3rem;
+  --sp-10: 4rem;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  /* Shadows — warm-tinted so they sit naturally on the cream background.
+     Two layers each: a tight contact shadow that grounds the element plus a
+     wider ambient one. A single blur reads flat and "stuck on" at these
+     radii; the pair is what makes a card look like it's actually lifting. */
+  --shadow-sm: 0 1px 2px rgba(40, 25, 10, 0.06), 0 2px 6px rgba(40, 25, 10, 0.05);
+  --shadow-md: 0 2px 4px rgba(40, 25, 10, 0.05), 0 8px 20px rgba(40, 25, 10, 0.09);
+  --shadow-lg: 0 4px 8px rgba(40, 25, 10, 0.05), 0 18px 40px rgba(40, 25, 10, 0.13);
+  --shadow-hover: 0 4px 10px rgba(198, 124, 38, 0.14), 0 14px 30px rgba(198, 124, 38, 0.2);
+
+  /* Page texture — one definition shared by every full-page surface (the app
+     shell, cart, checkout, login, signup, category detail) so they cannot
+     drift apart. Deliberately near-invisible: it should read as paper grain,
+     not as a pattern competing with product photography. */
+  --page-texture: radial-gradient(rgba(176, 137, 84, 0.07) 1px, transparent 1px);
+  --page-texture-size: 22px 22px;
+
+  /* Brand gradients — used for hero/CTA surfaces so the accent reads as a
+     material rather than a flat fill. */
+  --gradient-primary: linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-primary) 45%, var(--color-primary-dark) 100%);
+  --gradient-warm: linear-gradient(135deg, #fffaf3 0%, var(--color-primary-tint) 100%);
+  --gradient-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0));
+  --gradient-gold: linear-gradient(135deg, #e8c169 0%, var(--color-gold) 48%, var(--color-gold-deep) 100%);
+
+  /* A hairline that fades out at both ends — used under section eyebrows and
+     between footer bands, where a full-width solid rule reads as a hard
+     divider rather than an ornament. */
+  --rule-gold: linear-gradient(
+    90deg,
+    rgba(216, 169, 74, 0) 0%,
+    var(--color-gold) 50%,
+    rgba(216, 169, 74, 0) 100%
+  );
+
+  /* Deepest elevation, reserved for surfaces meant to float above the page:
+     category showcase tiles, feature panels. */
+  --shadow-feature: 0 2px 6px rgba(40, 25, 10, 0.06), 0 24px 48px rgba(40, 25, 10, 0.14);
+
+  /* Focus ring — one definition so every interactive element agrees.
+     Uses --color-primary-dark rather than --color-primary: a live contrast
+     check measured the base amber at only ~1.5:1 against the page's cream
+     background at 0.35 alpha, and still just ~2.9:1 even fully opaque - the
+     base amber cannot clear WCAG 1.4.11's 3:1 floor on this background at
+     any opacity. The darker shade does, with margin. */
+  --focus-ring: 0 0 0 3px rgba(168, 98, 26, 0.9);
+  --focus-ring-admin: 0 0 0 3px rgba(45, 90, 135, 0.32);
+
+  /* Motion */
+  --transition-fast: 150ms ease;
+  --transition-base: 220ms cubic-bezier(0.4, 0, 0.2, 1);
+  /* Expo-out settles quickly and lands softly - used for anything that
+     travels (drawers, sheets, reveals). The spring overshoots a touch, kept
+     for small confirmations (badge bump, stepper swap) where a little bounce
+     reads as "done" rather than as wobble. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --transition-slow: 420ms var(--ease-out);
+
+  --radius-xl: 24px;
+  --shadow-glow: 0 0 0 4px rgba(198, 124, 38, 0.16);
+  --gradient-espresso: linear-gradient(135deg, #3a2412 0%, var(--color-espresso) 55%, #160b02 100%);
+
+  /* Phone bottom navigation bar. Everything that floats above the page
+     bottom (WhatsApp, back-to-top) offsets itself by this while it shows. */
+  --bottom-nav-height: 64px;
+
+  /* Layering for the storefront's overlays, lowest to highest. The floating
+     WhatsApp/back-to-top buttons and toasts keep their own (higher) values;
+     they hide while any of these is open. */
+  --z-bottom-nav: 950;
+  --z-sticky-cta: 960;
+  --z-drawer: 1200;
+  --z-modal: 1300;
+
+  /* ── Admin panel palette ──────────────────────────────────────────────
+     The admin side is navy-led rather than warm — a deliberate contrast so
+     staff screens never get mistaken for the storefront. These mirror the
+     values already hardcoded across the admin stylesheets so existing
+     screens stay visually unchanged while new styles pull from one source. */
+  --admin-navy: #1a3a5c;
+  --admin-navy-dark: #12293f;
+  --admin-navy-light: #2d5a87;
+  --admin-navy-tint: #f0f4f8;
+  /* A touch firmer than the original #e8edf3, so panel edges hold on the
+     deeper --admin-canvas. */
+  --admin-border: #e0e7ef;
+  --admin-accent: #c67c26;
+  --admin-danger: #c0392b;
+  --admin-success: #1a7a3c;
+  --admin-warning: #b7791f;
+  --admin-surface: #ffffff;
+  --admin-bg: #f7f9fc;
+  /* The page behind every admin screen: a step deeper than --admin-bg, which
+     sat so close to white that the panels on it barely separated and each
+     screen read as one flat sheet. --admin-bg stays for tints inside panels. */
+  --admin-canvas: #eef2f7;
+  /* The sidebar's deepest stop, and the brand gold used for hairline
+     ornaments only (never an action, as on the storefront). */
+  --admin-night: #0f2236;
+  --admin-gold: #d8a94a;
+  /* One shape for every panel the screens are built from. */
+  --admin-radius-panel: 14px;
+  --admin-text: #1f2d3d;
+  /* #6b7f95 measured 4.12:1 on white and 3.73:1 on --admin-navy-tint - both
+     below the 4.5:1 AA floor for the small text this token is used on
+     throughout the admin panel (dates, muted labels, placeholders). This
+     shade holds >=4.5:1 against both. */
+  --admin-text-muted: #5a6f85;
+
+  /* Neutral-tinted shadows for the navy admin surfaces — layered for the same
+     reason as the storefront set above. */
+  --admin-shadow-sm: 0 1px 2px rgba(15, 34, 54, 0.06), 0 4px 12px -4px rgba(15, 34, 54, 0.1);
+  --admin-shadow-md: 0 2px 4px rgba(15, 34, 54, 0.05), 0 10px 24px -8px rgba(15, 34, 54, 0.16);
+  --admin-shadow-lg: 0 4px 8px rgba(26, 58, 92, 0.06), 0 16px 36px rgba(26, 58, 92, 0.14);
+  --admin-shadow-hover: 0 3px 8px rgba(26, 58, 92, 0.08), 0 12px 26px rgba(26, 58, 92, 0.16);
+
+  /* Admin gradients */
+  --admin-gradient-navy: linear-gradient(135deg, var(--admin-navy-light) 0%, var(--admin-navy) 55%, var(--admin-navy-dark) 100%);
+  --admin-gradient-surface: linear-gradient(180deg, #ffffff 0%, var(--admin-navy-tint) 100%);
+}
+
+/* ── Responsive scale ───────────────────────────────────────────────────────
+   The scales above are the desktop values. Restating the large end of each
+   here is what makes the whole site shrink proportionally on smaller
+   screens, instead of every component having to re-state a smaller heading
+   and a tighter padding in its own media query.
+
+   Only the large end moves. --fs-base, --fs-sm and --fs-xs stay put because
+   they are already at their legible floor, and --fs-base in particular is
+   what form controls are sized with: dropping it under 16px makes mobile
+   browsers zoom in on focus. The fine-grained --sp-1..--sp-4 stay put too,
+   since those are the gaps inside components (icon-to-label, chip padding)
+   that are already tight and read as cramped if squeezed further. */
+
+/* Tablets: the display sizes and the widest section rhythm only. */
+@media (max-width: 1024px) {
+  :root {
+    --fs-2xl: 2rem;
+    --fs-3xl: 2.5rem;
+    --sp-8: 2.5rem;
+    --sp-10: 3rem;
+  }
+}
+
+@media (max-width: 600px) {
+  :root {
+    --fs-lg: 1.25rem;
+    --fs-xl: 1.5rem;
+    --fs-2xl: 1.85rem;
+    --fs-3xl: 2.2rem;
+    --sp-5: 1.15rem;
+    --sp-6: 1.5rem;
+    --sp-8: 2rem;
+    --sp-10: 2.5rem;
+  }
+}
+
+/* Read by screen readers and search engines, not drawn on screen. */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

@@ -1,0 +1,878 @@
+.abt-page {
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: var(--sp-6) var(--sp-5) var(--sp-10);
+  min-height: 80vh;
+}
+
+.abt-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-6);
+  position: relative;
+}
+
+.abt-back-btn {
+  position: absolute;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--color-primary-tint);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  /* --color-primary only cleared 2.85:1 here, and even -dark measured
+     4.06:1 in-browser - both under the 4.5:1 AA floor. --color-text is the
+     codebase's standard body text shade, comfortably clear of it. */
+  color: var(--color-text);
+  cursor: pointer;
+  padding: 0.5rem 1.1rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-family: inherit;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.abt-back-btn:hover {
+  background: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+  color: #fff;
+}
+
+
+.abt-title {
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0;
+}
+
+/* ── Ornamented section heading ─────────────────────────────────────────────
+   One reusable pair (eyebrow + serif title) for every band on the page, so a
+   new section cannot invent its own heading treatment. The gold hairline is
+   drawn on the eyebrow rather than the title, keeping the ornament tied to
+   the smallest element in the pair. */
+.abt-sec-head {
+  text-align: center;
+  margin-bottom: var(--sp-5);
+}
+
+.abt-eyebrow {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-gold-text);
+  padding-bottom: 0.55rem;
+  position: relative;
+}
+
+.abt-eyebrow::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+  width: 64px;
+  height: 2px;
+  background: var(--rule-gold);
+}
+
+.abt-section-title {
+  font-family: var(--font-heading);
+  font-size: var(--fs-xl);
+  color: var(--color-text);
+  text-align: center;
+  letter-spacing: -0.015em;
+  margin: var(--sp-2) 0 0;
+}
+
+/* ── Brand statement hero ───────────────────────────────────────────────────
+   Espresso rather than a tinted panel: the page opens on the one dark surface
+   it has, so the cream cards below read as a lighter second movement instead
+   of more of the same. */
+.abt-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  text-align: center;
+  background: var(--color-espresso);
+  background:
+    radial-gradient(
+      115% 130% at 50% -15%,
+      color-mix(in srgb, var(--color-gold) 20%, transparent),
+      transparent 62%
+    ),
+    linear-gradient(155deg, var(--color-text) 0%, var(--color-espresso) 62%);
+  border: 1px solid color-mix(in srgb, var(--color-gold-deep) 40%, transparent);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-10) var(--sp-6);
+  margin-bottom: var(--sp-8);
+  box-shadow: var(--shadow-feature);
+}
+
+/* Gold hairline along the top edge — the "premium band" detail, fading out at
+   both ends so it never reads as a hard divider. */
+.abt-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--rule-gold);
+}
+
+/* Paper grain, shared with every other full-page surface. */
+.abt-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--page-texture);
+  background-size: var(--page-texture-size);
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.abt-hero-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  color: var(--color-gold);
+  border: 1px solid color-mix(in srgb, var(--color-gold) 55%, transparent);
+  background: color-mix(in srgb, var(--color-gold) 12%, transparent);
+  margin-bottom: var(--sp-4);
+}
+
+.abt-hero-title {
+  font-family: var(--font-heading);
+  font-size: var(--fs-3xl);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--color-cream);
+  margin: 0;
+}
+
+.abt-hero-rule {
+  display: block;
+  width: 140px;
+  max-width: 60%;
+  height: 2px;
+  background: var(--rule-gold);
+  margin: var(--sp-4) auto;
+}
+
+.abt-hero-sub {
+  font-size: var(--fs-md);
+  color: color-mix(in srgb, var(--color-cream) 76%, transparent);
+  max-width: 760px;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+
+/* ── Stats ──────────────────────────────────────────────────────────────────
+   One floating panel split by gold hairlines rather than three separate
+   cards: the figures are the headline of the page, and a single surface lets
+   them read as one set instead of three unrelated boxes. */
+.abt-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-feature);
+  overflow: hidden;
+  margin-bottom: var(--sp-8);
+}
+
+.abt-stat {
+  position: relative;
+  text-align: center;
+  padding: var(--sp-6) var(--sp-4);
+}
+
+.abt-stat + .abt-stat::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 18%;
+  bottom: 18%;
+  width: 2px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    var(--color-gold) 50%,
+    transparent 100%
+  );
+  opacity: 0.5;
+}
+
+.abt-stat-num {
+  display: block;
+  font-family: var(--font-heading);
+  /* The floor, not the vw term, is what renders on a phone (6vw is only
+     ~23px at 390px wide), so a floor set for desktop is exactly what made
+     these numerals tower over everything else on a small screen. */
+  font-size: clamp(1.75rem, 6vw, 3.4rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  /* Gold reads as ornament here, not as an action — and the gradient keeps a
+     large flat numeral from looking like a colour swatch. Solid gold-deep is
+     the fallback wherever background-clip: text is unavailable. */
+  color: var(--color-gold-text);
+  background: var(--gradient-gold);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* "Nagpur" is a word, not a figure: same treatment, one step down in size so
+   it cannot wrap awkwardly next to the two numerals. */
+.abt-stat-num--word {
+  font-size: clamp(1.35rem, 4.2vw, 2.4rem);
+  letter-spacing: -0.01em;
+}
+
+.abt-stat-label {
+  display: block;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin-top: var(--sp-3);
+}
+
+/* Left-aligned rather than centred: a centred block this long forces the eye
+   to hunt for the start of every line. */
+.abt-story-text {
+  max-width: 68ch;
+  margin: 0 auto;
+  font-size: var(--fs-base);
+  color: var(--color-text);
+  line-height: 1.8;
+}
+
+/* The story, the line under the shop name and the cards are edited in
+   Admin > Store Pages: a long link or word breaks rather than pushing the
+   page sideways, and either text may run to several paragraphs and bullet
+   points. */
+.abt-hero,
+.abt-story,
+.abt-value-card {
+  overflow-wrap: anywhere;
+}
+
+.abt-story-text + .abt-story-text,
+.abt-story > * + * {
+  margin-top: var(--sp-4);
+}
+
+.abt-story-list {
+  max-width: 68ch;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.3rem;
+  font-size: var(--fs-base);
+  color: var(--color-text);
+  line-height: 1.8;
+}
+
+.abt-hero-sub + .abt-hero-sub,
+.abt-hero > .abt-hero-points + .abt-hero-sub,
+.abt-hero > .abt-hero-sub + .abt-hero-points {
+  margin-top: var(--sp-3);
+}
+
+.abt-hero-points {
+  display: inline-block;
+  margin: 0 auto;
+  padding-left: 1.2rem;
+  text-align: left;
+  font-size: var(--fs-md);
+  color: color-mix(in srgb, var(--color-cream) 76%, transparent);
+  line-height: 1.7;
+}
+
+.abt-hero-skeleton {
+  max-width: 560px;
+  margin: 0 auto;
+  align-items: center;
+}
+
+.abt-hero-skeleton .store-page-skeleton-line {
+  width: 100%;
+  background: color-mix(in srgb, var(--color-cream) 22%, transparent);
+}
+
+.abt-story-skeleton {
+  max-width: 68ch;
+  margin: 0 auto;
+}
+
+.abt-section {
+  margin-bottom: var(--sp-8);
+}
+
+/* Five cards: one row of five on wide screens, then three, then two, then
+   one. A wrapping flex row rather than an auto-fit grid so whatever is left
+   on the last row is centred instead of hanging off the left edge. */
+.abt-values-grid {
+  --abt-values-per-row: 5;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-4);
+}
+
+.abt-values-grid > .abt-value-card {
+  flex: 0 1
+    calc(
+      (100% - (var(--abt-values-per-row) - 1) * var(--sp-4)) /
+        var(--abt-values-per-row)
+    );
+  min-width: 0;
+}
+
+@media (max-width: 1100px) {
+  .abt-values-grid {
+    --abt-values-per-row: 3;
+  }
+}
+
+@media (max-width: 640px) {
+  .abt-values-grid {
+    --abt-values-per-row: 2;
+  }
+}
+
+@media (max-width: 420px) {
+  .abt-values-grid {
+    --abt-values-per-row: 1;
+  }
+}
+
+.abt-value-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-5) var(--sp-4);
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  transition:
+    box-shadow var(--transition-base),
+    transform var(--transition-base),
+    border-color var(--transition-base);
+}
+
+/* A top sheen so the card face has a light source rather than a flat fill. */
+.abt-value-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 40%;
+  background: var(--gradient-sheen);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.abt-value-card:hover {
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-4px);
+  border-color: var(--color-primary-light);
+}
+
+.abt-value-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  background: var(--color-primary-tint);
+  color: var(--color-primary-text);
+  margin-bottom: var(--sp-3);
+  transition:
+    background var(--transition-base),
+    color var(--transition-base),
+    box-shadow var(--transition-base);
+}
+
+/* Chip inverts on hover: tint-on-white becomes amber-on-white, which is the
+   clearest signal that the whole card is one live surface. */
+.abt-value-card:hover .abt-value-icon {
+  background: var(--gradient-primary);
+  color: var(--color-white);
+  box-shadow: var(--shadow-sm);
+}
+
+.abt-value-card h4 {
+  position: relative;
+  font-family: var(--font-heading);
+  font-size: var(--fs-md);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+  margin: 0 0 var(--sp-2);
+}
+
+.abt-value-card p {
+  position: relative;
+  font-size: var(--fs-sm);
+  color: var(--color-text-muted);
+  margin: 0;
+  line-height: 1.55;
+}
+
+/* One card in the row carries the espresso treatment. Five identical white
+   tiles have no focal point; a single dark one gives the grid a lead item
+   without changing its layout. */
+.abt-value-card--lead {
+  background: var(--color-espresso);
+  background: linear-gradient(155deg, var(--color-text) 0%, var(--color-espresso) 70%);
+  border-color: color-mix(in srgb, var(--color-gold-deep) 45%, transparent);
+  box-shadow: var(--shadow-feature);
+}
+
+.abt-value-card--lead::before {
+  height: 2px;
+  background: var(--rule-gold);
+  opacity: 1;
+}
+
+.abt-value-card--lead .abt-value-icon {
+  background: color-mix(in srgb, var(--color-gold) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-gold) 50%, transparent);
+  color: var(--color-gold);
+}
+
+.abt-value-card--lead:hover .abt-value-icon {
+  background: var(--gradient-gold);
+  border-color: transparent;
+  color: var(--color-espresso);
+}
+
+.abt-value-card--lead h4 {
+  color: var(--color-cream);
+}
+
+.abt-value-card--lead p {
+  color: color-mix(in srgb, var(--color-cream) 72%, transparent);
+}
+
+/* ── Product range ──────────────────────────────────────────────────────────
+   Deliberately a different shape from the value cards above: chip beside
+   left-aligned text, so two grids on one page don't read as the same grid
+   twice. The glyph comes from the catalog data. */
+/* Eight families: 4, then 2, then 1 across, so every row is full. An
+   auto-fit grid landed on 3 at laptop widths and left a 3-3-2 stack. */
+.abt-range-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-4);
+}
+
+@media (max-width: 1100px) {
+  .abt-range-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .abt-range-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.abt-range-card {
+  /* Now a <button> (it navigates to the catalog, filtered to this family) —
+     the hover lift below already implied it was clickable, so this resets
+     the button defaults it needs without changing the card's look. */
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  gap: var(--sp-4);
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-4) var(--sp-5) var(--sp-4) var(--sp-4);
+  box-shadow: var(--shadow-sm);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    box-shadow var(--transition-base),
+    transform var(--transition-base),
+    border-color var(--transition-base);
+}
+
+.abt-range-card:hover {
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-3px);
+  border-color: var(--color-primary-light);
+}
+
+.abt-range-card:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring), var(--shadow-hover);
+  border-color: var(--color-primary-light);
+}
+
+.abt-range-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  font-size: 1.35rem;
+  line-height: 1;
+  border-radius: var(--radius-md);
+  background: var(--color-primary-tint);
+  border: 1px solid var(--color-border);
+  transition:
+    background var(--transition-base),
+    border-color var(--transition-base),
+    transform var(--transition-base);
+}
+
+.abt-range-card:hover .abt-range-icon {
+  background: var(--gradient-warm);
+  border-color: var(--color-primary-light);
+  transform: scale(1.06);
+}
+
+/* min-width: 0 lets long descriptions wrap instead of forcing the flex row
+   wider than its column. */
+.abt-range-body {
+  min-width: 0;
+}
+
+.abt-range-card h4 {
+  font-family: var(--font-heading);
+  font-size: var(--fs-md);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+  margin: 0 0 var(--sp-1);
+}
+
+.abt-range-card p {
+  font-size: var(--fs-sm);
+  color: var(--color-text-muted);
+  margin: 0;
+  line-height: 1.55;
+}
+
+/* ── Google reviews ─────────────────────────────────────────────────────────
+   Real customer quotes, curated by hand (see data/googleReviews.js) rather
+   than pulled live — Google only exposes review text to signed-in users, so
+   there is no reliable, ToS-compliant way to fetch this automatically. */
+.abt-stars {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.abt-star {
+  color: var(--color-border);
+}
+
+.abt-star--filled {
+  color: var(--color-gold);
+}
+
+.abt-reviews-summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-6);
+}
+
+.abt-reviews-score {
+  font-family: var(--font-heading);
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  color: var(--color-text);
+  line-height: 1;
+}
+
+.abt-reviews-count {
+  margin: 0.25rem 0 0;
+  font-size: var(--fs-sm);
+  color: var(--color-text-muted);
+}
+
+/* Fixed-height viewport onto the grid below, so 16+ curated reviews scroll
+   inside their own section instead of stretching the whole About page. */
+.abt-reviews-scroll {
+  max-height: 640px;
+  overflow-y: auto;
+  margin-bottom: var(--sp-5);
+  padding: 2px var(--sp-2) 2px 2px;
+}
+
+.abt-reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: var(--sp-4);
+}
+
+.abt-review-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-5);
+  box-shadow: var(--shadow-sm);
+  transition:
+    box-shadow var(--transition-base),
+    transform var(--transition-base),
+    border-color var(--transition-base);
+}
+
+.abt-review-card:hover {
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-3px);
+  border-color: var(--color-primary-light);
+}
+
+.abt-review-text {
+  flex: 1;
+  margin: var(--sp-3) 0 var(--sp-4);
+  font-size: var(--fs-sm);
+  color: var(--color-text);
+  line-height: 1.6;
+}
+
+.abt-review-author {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.abt-review-avatar {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--gradient-primary);
+  color: var(--color-white);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: var(--fs-sm);
+}
+
+.abt-review-author strong {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--color-text);
+}
+
+.abt-review-meta {
+  display: block;
+  font-size: var(--fs-xs);
+  color: var(--color-text-muted);
+}
+
+.abt-reviews-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  width: fit-content;
+  margin: 0 auto;
+  color: var(--color-primary-text);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.abt-reviews-link:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+  .abt-reviews-summary {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+/* ── Closing CTA ────────────────────────────────────────────────────────────*/
+.abt-cta {
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  background: var(--gradient-warm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-8) var(--sp-6);
+  box-shadow: var(--shadow-lg);
+}
+
+.abt-cta::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--rule-gold);
+}
+
+.abt-cta h3 {
+  font-family: var(--font-heading);
+  font-size: var(--fs-lg);
+  letter-spacing: -0.015em;
+  color: var(--color-text);
+  margin: var(--sp-2) 0 var(--sp-2);
+}
+
+.abt-cta p {
+  color: var(--color-text-muted);
+  max-width: 46ch;
+  margin: 0 auto var(--sp-5);
+  line-height: 1.65;
+}
+
+.abt-cta-actions {
+  display: flex;
+  gap: var(--sp-3);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.abt-btn {
+  padding: var(--sp-3) var(--sp-6);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-base);
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    transform var(--transition-base),
+    box-shadow var(--transition-base),
+    background var(--transition-base);
+}
+
+.abt-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.abt-btn--primary {
+  background: var(--gradient-primary);
+  color: var(--color-white);
+  border: none;
+  box-shadow: var(--shadow-md);
+}
+
+.abt-btn--primary:hover {
+  background: var(--color-primary-dark);
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-2px);
+}
+
+.abt-btn--outline {
+  background: transparent;
+  color: var(--color-primary-text);
+  border: 2px solid var(--color-primary);
+}
+
+.abt-btn--outline:hover {
+  background: var(--color-white);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+@media (max-width: 640px) {
+  /* Desktop centres .abt-title across the full row and floats the back
+     button over it with position: absolute, which only works because
+     there's enough blank margin on both sides for the two to never
+     touch. On a phone that margin is gone, so the button overlapped the
+     first couple of letters of the title - putting the button back in
+     normal flow (like every other page's back button) removes the need
+     to guess a padding wide enough to clear it. */
+  .abt-header {
+    justify-content: flex-start;
+    padding-left: 0;
+  }
+  .abt-back-btn {
+    position: static;
+  }
+  .abt-title {
+    font-size: var(--fs-lg);
+  }
+  .abt-hero {
+    padding: var(--sp-8) var(--sp-5);
+  }
+  .abt-hero-title {
+    font-size: var(--fs-2xl);
+  }
+  .abt-stats {
+    grid-template-columns: 1fr;
+  }
+  /* Vertical hairlines become horizontal ones once the panel stacks. */
+  .abt-stat + .abt-stat::before {
+    left: 18%;
+    right: 18%;
+    top: 0;
+    bottom: auto;
+    width: auto;
+    height: 2px;
+    background: var(--rule-gold);
+  }
+  .abt-stat {
+    padding: var(--sp-5) var(--sp-4);
+  }
+  .abt-range-icon {
+    width: 38px;
+    height: 38px;
+    font-size: 1.1rem;
+  }
+  .abt-range-card {
+    gap: var(--sp-3);
+  }
+  .abt-cta h3 {
+    font-size: var(--fs-md);
+  }
+  .abt-btn {
+    padding: var(--sp-2) var(--sp-5);
+    font-size: var(--fs-sm);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .abt-value-card,
+  .abt-range-card,
+  .abt-btn,
+  .abt-value-icon,
+  .abt-range-icon {
+    transition: none;
+  }
+  .abt-value-card:hover,
+  .abt-range-card:hover,
+  .abt-btn:hover,
+  .abt-range-card:hover .abt-range-icon {
+    transform: none;
+  }
+}

@@ -1,0 +1,346 @@
+/* ── Phone tab bar ──────────────────────────────────────────────────────────
+   Only below 768px. App adds .app--has-bottom-nav while this renders, which
+   pads the page and lifts the floating corner buttons clear of it. */
+.mbn {
+  display: none;
+}
+
+.mbn-sheet {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .mbn {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: var(--z-bottom-nav);
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: rgba(255, 255, 255, 0.94);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    backdrop-filter: saturate(180%) blur(14px);
+    border-top: 1px solid var(--color-border);
+    box-shadow: 0 -6px 22px rgba(40, 25, 10, 0.08);
+    animation: mbnIn 420ms var(--ease-out) both;
+  }
+
+  .mbn-sheet {
+    display: block;
+  }
+}
+
+@keyframes mbnIn {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.mbn-tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #7a6a58;
+  font-family: inherit;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--transition-fast);
+}
+
+.mbn-tab > .rdf-icon,
+.mbn-tab__icon {
+  transition: transform 260ms var(--ease-spring);
+}
+
+.mbn-tab:active > .rdf-icon,
+.mbn-tab:active .mbn-tab__icon {
+  transform: scale(0.86);
+}
+
+/* Active tab: brand colour plus a short gold bar on the bar's top edge. */
+.mbn-tab--active {
+  color: var(--color-primary-text);
+}
+
+.mbn-tab--active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 28px;
+  height: 3px;
+  border-radius: 0 0 4px 4px;
+  background: var(--gradient-primary);
+  transform: translateX(-50%);
+}
+
+.mbn-tab__icon {
+  position: relative;
+  display: inline-flex;
+}
+
+.mbn-badge {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--color-danger);
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+.mbn-badge--cart {
+  background: var(--color-primary-dark);
+  animation: mbnBump 460ms var(--ease-spring);
+}
+
+@keyframes mbnBump {
+  0% {
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ── Sheets ── */
+.mbn-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-drawer);
+  visibility: hidden;
+  transition: visibility 0s linear 380ms;
+}
+
+.mbn-sheet--open {
+  visibility: visible;
+  transition: visibility 0s;
+}
+
+.mbn-sheet__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(26, 12, 0, 0.42);
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.mbn-sheet--open .mbn-sheet__scrim {
+  opacity: 1;
+}
+
+.mbn-sheet__panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 82dvh;
+  overflow-y: auto;
+  padding: 0.5rem 1rem calc(1.1rem + env(safe-area-inset-bottom, 0px));
+  background: var(--color-cream);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  box-shadow: 0 -18px 48px rgba(26, 12, 0, 0.25);
+  transform: translateY(104%);
+  transition: transform 380ms var(--ease-out);
+  outline: none;
+}
+
+.mbn-sheet--open .mbn-sheet__panel {
+  transform: none;
+}
+
+.mbn-sheet__grip {
+  display: block;
+  width: 42px;
+  height: 5px;
+  margin: 0.2rem auto 0.6rem;
+  border-radius: var(--radius-pill);
+  background: #dccbb4;
+}
+
+.mbn-sheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.mbn-sheet__title {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.mbn-sheet__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  background: var(--color-white);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.mbn-cats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.mbn-cat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.85rem 0.4rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.mbn-cat:active {
+  transform: scale(0.96);
+  border-color: var(--color-primary-light);
+}
+
+.mbn-cat__emoji {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-primary-tint);
+  color: var(--color-primary-text);
+  font-size: 1.3rem;
+}
+
+.mbn-cat__label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-text);
+  text-align: center;
+  line-height: 1.25;
+}
+
+.mbn-cat--all {
+  background: var(--gradient-warm);
+  border-color: var(--color-primary-light);
+}
+
+.mbn-account__who {
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+  margin-bottom: 0.7rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mbn-account__who strong {
+  color: var(--color-text);
+}
+
+.mbn-list {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.mbn-list__item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 52px;
+  padding: 0 1rem;
+  border: none;
+  border-bottom: 1px solid var(--color-border);
+  background: none;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.mbn-list__item:last-child {
+  border-bottom: none;
+}
+
+.mbn-list__item:active {
+  background: var(--color-primary-tint);
+}
+
+.mbn-list__item > .rdf-icon:first-child {
+  color: var(--color-primary);
+}
+
+.mbn-list__chev {
+  margin-left: auto;
+  color: #b9a58d;
+}
+
+.mbn-list__item--danger,
+.mbn-list__item--danger > .rdf-icon:first-child {
+  color: var(--color-danger);
+}
+
+/* ── Page offsets while the bar shows ── */
+@media (max-width: 768px) {
+  /* On the footer, the page's last block, so the reserved space takes the
+     footer's espresso rather than showing as a cream strip beneath it. */
+  .app--has-bottom-nav .footer {
+    padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .app--has-bottom-nav .wa-float {
+    bottom: calc(var(--bottom-nav-height) + 14px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* No back-to-top disc while the bar shows: the bar already gets the
+     shopper around, and a second disc stacked over the product grid covered
+     the right-hand column's Add to cart and Choose options buttons. */
+  .app--has-bottom-nav .stt-btn {
+    display: none;
+  }
+}
