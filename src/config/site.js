@@ -49,3 +49,12 @@ export const whatsappUrl = (message = 'Hi! I have a question about Rohini Dry Fr
 // Shown wherever a price is. Prices in this catalogue are for information.
 export const PRICE_NOTE =
   'Prices are indicative and may change. Please contact the shop for current prices and availability.';
+
+/**
+ * Where the site is served from: '' at the root of a domain, or '/name' when
+ * it lives in a folder (GitHub Pages project sites). Set with VITE_BASE when
+ * building (see README.md).
+ */
+export const ROUTER_BASENAME = String(
+  typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env.BASE_URL || '/' : '/',
+).replace(/\/+$/, '');

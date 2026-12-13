@@ -5,7 +5,7 @@ import { StaticRouter } from 'react-router-dom';
 import App from './App.jsx';
 import { HeadContext, headHtml } from './seo/head';
 import { products, categories } from './data/catalog';
-import { SITE_URL } from './config/site';
+import { SITE_URL, ROUTER_BASENAME } from './config/site';
 import { STATIC_PAGES, categoryPath, productPath } from './utils/paths';
 
 export function render(url) {
@@ -13,7 +13,7 @@ export function render(url) {
   const html = renderToString(
     <StrictMode>
       <HeadContext.Provider value={(h) => (head = h)}>
-        <StaticRouter location={url}>
+        <StaticRouter basename={ROUTER_BASENAME} location={`${ROUTER_BASENAME}${url}`}>
           <App />
         </StaticRouter>
       </HeadContext.Provider>

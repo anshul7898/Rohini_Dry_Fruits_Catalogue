@@ -53,28 +53,9 @@ a.pg-clear-all-btn {
   white-space: nowrap;
 }
 
-/* Products and category pages: heading and breadcrumb over the list. */
+/* The 404 page. */
 .product-section--page {
   padding-top: var(--sp-6);
-}
-.cat-page-intro {
-  max-width: 1400px;
-  margin: 0 auto;
-}
-.cat-page-intro .pdp-breadcrumb {
-  flex-wrap: wrap;
-  margin-bottom: var(--sp-4);
-}
-.cat-page-intro__crumb {
-  display: inline-flex;
-  align-items: center;
-}
-.cat-page-intro .section-header {
-  margin-bottom: var(--sp-5);
-}
-.home-search--page {
-  margin: 0 auto var(--sp-6);
-  scroll-margin-top: calc(var(--header-height) + var(--sp-6));
 }
 
 /* "Prices are indicative" line under the list. */

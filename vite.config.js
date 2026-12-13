@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import process from 'node:process';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
@@ -11,15 +12,18 @@ function staticHostPreview() {
     name: 'catalogue-static-preview',
     configurePreviewServer(server) {
       const dist = server.config.build.outDir;
+      const base = server.config.base.replace(/\/+$/, '');
       server.middlewares.use((req, res, next) => {
-        const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+        const full = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+        if (base && full !== base && !full.startsWith(`${base}/`)) return next();
+        const path = base ? full.slice(base.length) || '/' : full;
         const file = join(dist, path);
         const isFile = existsSync(file) && statSync(file).isFile();
         const isPage = existsSync(join(file, 'index.html'));
         if (isFile) return next();
         if (isPage && !path.endsWith('/')) {
           res.statusCode = 301;
-          res.setHeader('Location', `${path}/${req.url.slice(req.url.indexOf(path) + path.length)}`);
+          res.setHeader('Location', `${base}${path}/${req.url.slice(req.url.indexOf(full) + full.length)}`);
           return res.end();
         }
         if (isPage) return next();
@@ -33,6 +37,8 @@ function staticHostPreview() {
 
 // https://vite.dev/config/
 export default defineConfig({
+  // '/' for a domain root; '/<repository>/' for a GitHub Pages project site.
+  base: process.env.VITE_BASE || '/',
   plugins: [react(), staticHostPreview()],
   define: {
     // The year in the footer and "years of trust", fixed when the site is built

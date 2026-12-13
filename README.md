@@ -47,8 +47,8 @@ Upload the contents of `dist/` to any static host: Netlify, Vercel, Cloudflare
 Pages, GitHub Pages, AWS S3 with CloudFront, or an ordinary web server.
 
 - Host the site at the root of its domain or subdomain (for example
-  `catalogue.rohinidryfruits.com`, not `example.com/catalogue/`). Fonts and
-  assets are loaded from `/`.
+  `catalogue.rohinidryfruits.com`). To host it in a folder instead, build with
+  `VITE_BASE=/folder/` as well (see GitHub Pages below).
 - Serve `404.html` for unknown addresses with status 404. Most hosts do this
   on their own. Do **not** turn on a "single-page app" rewrite that sends every
   address to `index.html`: each page already has its own HTML file.
@@ -56,6 +56,22 @@ Pages, GitHub Pages, AWS S3 with CloudFront, or an ordinary web server.
   `/products/kaju` to `/products/kaju/` on their own.
 - Files in `dist/assets/` have a content hash in their names and can be cached
   for a year. Cache the HTML files for a short time only.
+
+### GitHub Pages
+
+`.github/workflows/pages.yml` builds the site and publishes it on every push
+to `main`. The site then lives at
+`https://<owner>.github.io/<repository>/`, in a folder rather than at the root
+of a domain, so the workflow builds with two settings:
+
+- `VITE_BASE=/<repository>/` makes every link, script, font and image
+  address start with the folder name.
+- `VITE_SITE_URL=https://<owner>.github.io/<repository>` is used for canonical
+  links, sharing tags and the sitemap.
+
+One-time setup: Settings > Pages > Source = "GitHub Actions". GitHub Pages is
+free for public repositories only. If the site moves to its own domain, delete
+both settings from the workflow and set `VITE_SITE_URL` to the domain.
 
 ## Change the catalogue
 

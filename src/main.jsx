@@ -5,11 +5,12 @@ import './styles/index.css';
 import './styles/base.css';
 import './styles/closeButtons.css';
 import App from './App.jsx';
+import { ROUTER_BASENAME } from './config/site';
 
 const root = document.getElementById('root');
 const app = (
   <StrictMode>
-    <BrowserRouter>
+    <BrowserRouter basename={ROUTER_BASENAME}>
       <App />
     </BrowserRouter>
   </StrictMode>

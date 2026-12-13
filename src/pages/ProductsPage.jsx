@@ -5,7 +5,7 @@ import { listJsonLd } from '../seo/jsonLd';
 import { products } from '../data/catalog';
 import Catalog from '../components/Catalog';
 import SearchBar from '../components/SearchBar';
-import PageIntro from '../components/PageIntro';
+import CategoryShowcase from '../components/CategoryShowcase';
 import { scrollToResults, useCatalogFilters } from '../hooks/useCatalogFilters';
 
 const CRUMBS = [
@@ -35,21 +35,17 @@ export default function ProductsPage() {
         path="/products/"
         jsonLd={listJsonLd({ name: 'All Products', path: '/products/', items: products, crumbs: CRUMBS })}
       />
-      <section className="product-section product-section--page">
-        <PageIntro
-          crumbs={CRUMBS}
-          eyebrow="Our Collection"
-          title="All Products"
-          text="Browse the full Rohini Dry Fruits range. Search, pick a category or use the filters to narrow it down."
+      <h1 className="visually-hidden">All products in the Rohini Dry Fruits catalogue</h1>
+      <div className="home-search" id="search">
+        <SearchBar
+          value={state.filters.search}
+          onChange={(search) => state.set({ search })}
+          onSubmit={scrollToResults}
+          inputRef={searchRef}
         />
-        <div className="home-search home-search--page" id="search">
-          <SearchBar
-            value={state.filters.search}
-            onChange={(search) => state.set({ search })}
-            onSubmit={scrollToResults}
-            inputRef={searchRef}
-          />
-        </div>
+      </div>
+      <section className="product-section">
+        <CategoryShowcase />
         <Catalog state={state} />
       </section>
     </>

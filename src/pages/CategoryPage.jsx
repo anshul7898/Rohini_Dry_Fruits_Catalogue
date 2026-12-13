@@ -6,7 +6,7 @@ import { categoryBySlug, categoryImage, productsIn } from '../data/catalog';
 import { categoryPath } from '../utils/paths';
 import Catalog from '../components/Catalog';
 import SearchBar from '../components/SearchBar';
-import PageIntro from '../components/PageIntro';
+import CategoryShowcase from '../components/CategoryShowcase';
 import { scrollToResults, useCatalogFilters } from '../hooks/useCatalogFilters';
 import NotFoundPage from './NotFoundPage';
 
@@ -39,16 +39,17 @@ function CategoryView({ category }) {
         imageAlt={category.name}
         jsonLd={listJsonLd({ name: category.name, path, items, crumbs })}
       />
-      <section className="product-section product-section--page">
-        <PageIntro crumbs={crumbs} eyebrow="Category" title={category.name} text={category.intro} />
-        <div className="home-search home-search--page">
-          <SearchBar
-            value={state.filters.search}
-            onChange={(search) => state.set({ search })}
-            onSubmit={scrollToResults}
-            inputRef={searchRef}
-          />
-        </div>
+      <h1 className="visually-hidden">{`${category.name} in the Rohini Dry Fruits catalogue`}</h1>
+      <div className="home-search">
+        <SearchBar
+          value={state.filters.search}
+          onChange={(search) => state.set({ search })}
+          onSubmit={scrollToResults}
+          inputRef={searchRef}
+        />
+      </div>
+      <section className="product-section">
+        <CategoryShowcase current={category.slug} />
         <Catalog state={state} lockedCategory={category.slug} title={category.name} />
       </section>
     </>
